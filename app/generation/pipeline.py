@@ -1,5 +1,6 @@
 from dataclasses import asdict
 
+from app.generation.citation_repair import REPAIRABLE, propose
 from app.generation.context import ContextBuilder
 from app.generation.prompt import PromptBuilder
 from app.generation.citations import CitationExtractor
@@ -19,10 +20,15 @@ class RAGPipeline:
         final_top_k: int = 5,
         confidence_threshold: float = 0.5,
         evidence_verifier=None,
+        *,
+        citation_repair: bool = False,
     ):
         self.retriever = retriever
         self.llm = llm
         self.evidence_verifier = evidence_verifier
+        if citation_repair and evidence_verifier is None:
+            raise ValueError("Citation repair requires an evidence verifier.")
+        self.citation_repair = citation_repair
 
         self.retrieval_top_k = retrieval_top_k
         self.final_top_k = final_top_k
@@ -60,6 +66,47 @@ class RAGPipeline:
 
         # 4. Generate answer
         raw_answer = self.llm.generate(prompt)
+        initial = self._assess(query, raw_answer, results)
+        final = initial
+        diagnostics = {}
+        if self.citation_repair and initial["abstention_reason"] in REPAIRABLE:
+            # One attempt with the original evidence, never another retrieval.
+            repair = {"initial": initial, "candidate": None, "status": "declined"}
+            diagnostics["repair"] = repair
+            try:
+                candidate = propose(self.llm, query, raw_answer, results)
+            except Exception as exc:
+                # Keep technical failures distinguishable from content refusals.
+                repair["status"] = "error"
+                final = {
+                    **initial,
+                    "answer": "Unable to verify the answer at the moment.",
+                    "abstention_reason": "repair_error",
+                    "verification_status": "error",
+                    "verification_error": type(exc).__name__,
+                    "verification_checks": None,
+                }
+            else:
+                if candidate is not None:
+                    repair["candidate"] = candidate
+                    final = self._assess(query, candidate, results)
+                    if final["verification_status"] == "error":
+                        repair["status"] = "error"
+                    else:
+                        repair["status"] = "rejected" if final["abstained"] else "accepted"
+
+        return {
+            "query": query,
+            "raw_answer": raw_answer,
+            "results": results,
+            "context": context,
+            "prompt": prompt,
+            **final,
+            **diagnostics,
+        }
+
+    def _assess(self, query, raw_answer, results):
+        """Run the same validation, scoring and verifier on either draft."""
         answer = raw_answer
 
         # 5. Extract citations
@@ -162,12 +209,7 @@ class RAGPipeline:
 
         # 12. Return response and diagnostic information
         return {
-            "query": query,
             "answer": answer,
-            "raw_answer": raw_answer,
-            "results": results,
-            "context": context,
-            "prompt": prompt,
             "citations": citations,
             "citation_validation": citation_validation,
             "citation_coverage": citation_coverage,
