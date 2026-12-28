@@ -15,10 +15,12 @@ class RAGPipeline:
         llm,
         retrieval_top_k: int = 10,
         final_top_k: int = 5,
-        confidence_threshold: float = 0.5, 
+        confidence_threshold: float = 0.5,
+        evidence_verifier=None,
     ):
         self.retriever = retriever
         self.llm = llm
+        self.evidence_verifier = evidence_verifier
 
         self.retrieval_top_k = retrieval_top_k
         self.final_top_k = final_top_k
@@ -38,49 +40,30 @@ class RAGPipeline:
 
     def ask(self, query: str):
 
-        # -------------------------
-        # 1. Retrieve + rerank
-        # -------------------------
+        # 1. Retrieve and rerank
         results = self.retriever.search(
             query=query,
             retrieval_top_k=self.retrieval_top_k,
             final_top_k=self.final_top_k,
         )
 
-        # -------------------------
         # 2. Build context
-        # -------------------------
-        context = self.context_builder.build(
-            results
-        )
+        context = self.context_builder.build(results)
 
-        # -------------------------
         # 3. Build prompt
-        # -------------------------
         prompt = self.prompt_builder.build(
             query=query,
             context=context,
         )
 
-        # -------------------------
         # 4. Generate answer
-        # -------------------------
-        answer = self.llm.generate(
-            prompt
-        )
+        raw_answer = self.llm.generate(prompt)
+        answer = raw_answer
 
-        # -------------------------
         # 5. Extract citations
-        # -------------------------
-        citations = (
-            self.citation_extractor.extract(
-                answer
-            )
-        )
+        citations = self.citation_extractor.extract(answer)
 
-        # -------------------------
         # 6. Validate citations
-        # -------------------------
         citation_validation = (
             self.citation_validator.validate(
                 citations=citations,
@@ -88,9 +71,7 @@ class RAGPipeline:
             )
         )
 
-        # -------------------------
-        # 7. Calculate coverage
-        # -------------------------
+        # 7. Calculate citation coverage
         citation_coverage = (
             self.coverage_calculator.calculate(
                 citations=citations,
@@ -98,51 +79,81 @@ class RAGPipeline:
             )
         )
 
-        # -------------------------
         # 8. Retrieval confidence
-        # -------------------------
         retrieval_confidence = (
             self.confidence_calculator
             .retrieval_confidence(results)
         )
 
-        # -------------------------
         # 9. Composite confidence
-        # -------------------------
         composite_confidence = (
             self.confidence_calculator
             .composite_confidence(
-                retrieval_confidence=(
-                    retrieval_confidence
-                ),
-                citation_valid=(
-                    citation_validation["all_valid"]
-                ),
-                citation_coverage=(
-                    citation_coverage
-                ),
+                retrieval_confidence=retrieval_confidence,
+                citation_valid=citation_validation["all_valid"],
+                citation_coverage=citation_coverage,
             )
         )
 
-        # -------------------------
-        # 10. Abstention
-        # -------------------------
-        should_abstain = (
-            not citation_validation["all_valid"]
-            or self.abstention_checker.should_abstain(
-                composite_confidence
-            )
-        )
+        # 10. Evidence verification
+        verification_status = "not_run"
+        verification_error = None
+        abstention_reason = None
+
+        if not results:
+            abstention_reason = "no_evidence"
+
+        elif raw_answer.strip().casefold() == (
+            self.abstention_checker.get_message().casefold()
+        ):
+            abstention_reason = "model_abstained"
+
+        elif not citations:
+            abstention_reason = "missing_citations"
+
+        elif not citation_validation["all_valid"]:
+            abstention_reason = "invalid_citations"
+
+        elif self.evidence_verifier is not None:
+
+            try:
+                supported = self.evidence_verifier.verify(
+                    query=query,
+                    answer=raw_answer,
+                    results=results,
+                    citations=citations,
+                )
+
+                if supported:
+                    verification_status = "supported"
+                else:
+                    verification_status = "insufficient"
+                    abstention_reason = "unsupported_answer"
+
+            except Exception as error:
+                verification_status = "error"
+                verification_error = type(error).__name__
+                abstention_reason = "verification_error"
+
+        elif self.abstention_checker.should_abstain(
+            composite_confidence
+        ):
+            abstention_reason = "low_confidence"
+
+        # 11. Final abstention decision
+        should_abstain = abstention_reason is not None
 
         if should_abstain:
-            answer = (
-                self.abstention_checker
-                .get_message()
-            )
+            if abstention_reason == "verification_error":
+                answer = "Unable to verify the answer at the moment."
+            else:
+                answer = self.abstention_checker.get_message()
 
+        # 12. Return response and diagnostic information
         return {
             "query": query,
             "answer": answer,
+            "raw_answer": raw_answer,
             "results": results,
             "context": context,
             "prompt": prompt,
@@ -151,5 +162,8 @@ class RAGPipeline:
             "citation_coverage": citation_coverage,
             "retrieval_confidence": retrieval_confidence,
             "confidence": composite_confidence,
+            "verification_status": verification_status,
+            "verification_error": verification_error,
+            "abstention_reason": abstention_reason,
             "abstained": should_abstain,
         }

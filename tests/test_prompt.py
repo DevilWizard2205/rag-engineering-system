@@ -4,10 +4,10 @@ from app.generation.prompt import PromptBuilder
 builder = PromptBuilder()
 
 context = """
-[1]
+[S1]
 The system uses dense retrieval and BM25 retrieval.
 
-[2]
+[S2]
 Reciprocal Rank Fusion combines results from different
 retrieval systems.
 """

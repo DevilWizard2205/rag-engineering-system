@@ -7,13 +7,13 @@ prompt = """
 Answer the question using only the context.
 
 Context:
-[1]
+[S1]
 The system uses dense retrieval and BM25 retrieval.
 
 Question:
 How does the system perform retrieval?
 
-Cite the source using [1].
+Cite the source using [S1].
 """
 
 answer = llm.generate(prompt)

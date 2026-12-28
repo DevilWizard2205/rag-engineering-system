@@ -7,6 +7,7 @@ from app.generation.llm import LLM
 
 
 class NemotronLLM(LLM):
+
     def __init__(
         self,
         model_name: str = "nvidia/nemotron-3.5-lightning-30b-a3b",
@@ -18,7 +19,9 @@ class NemotronLLM(LLM):
         api_key = os.getenv("NVIDIA_API_KEY")
 
         if not api_key:
-            raise ValueError("NVIDIA_API_KEY is not set in the environment.")
+            raise ValueError(
+                "NVIDIA_API_KEY is not set in the environment."
+            )
 
         self.client = OpenAI(
             base_url="https://integrate.api.nvidia.com/v1",
@@ -40,6 +43,26 @@ class NemotronLLM(LLM):
             ],
             temperature=self.temperature,
             max_tokens=self.max_tokens,
+            extra_body={
+                "chat_template_kwargs": {
+                    "enable_thinking": False
+                }
+            },
         )
 
-        return response.choices[0].message.content
+        if not response.choices:
+            raise RuntimeError("Nemotron returned no choices.")
+
+        choice = response.choices[0]
+
+        if choice.finish_reason != "stop":
+            raise RuntimeError(
+                f"Incomplete generation: {choice.finish_reason}"
+            )
+
+        answer = choice.message.content
+
+        if not answer or not answer.strip():
+            raise RuntimeError("Nemotron returned an empty answer.")
+
+        return answer.strip()

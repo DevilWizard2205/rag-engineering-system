@@ -5,7 +5,7 @@ class CitationExtractor:
 
     def extract(self, answer: str) -> list[int]:
         matches = re.findall(
-            r"\[(\d+)\]",
+            r"\[S([0-9]+)\]",
             answer,
         )
 

@@ -3,9 +3,9 @@ from app.generation.citation_validator import CitationValidator
 
 
 answer = (
-    "The system uses dense retrieval [1] "
-    "and BM25 retrieval [2]. "
-    "RRF combines the results [4]."
+    "The system uses dense retrieval [S1] "
+    "and BM25 retrieval [S2]. "
+    "RRF combines the results [S4]."
 )
 
 

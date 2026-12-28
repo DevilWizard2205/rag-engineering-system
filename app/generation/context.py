@@ -7,7 +7,7 @@ class ContextBuilder:
             start=1,
         ):
             context_parts.append(
-                f"[{index}]\n"
+                f"[S{index}]\n"
                 f"{chunk.text}"
             )
 

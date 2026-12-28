@@ -10,7 +10,7 @@ Question:
 How does retrieval work?
 
 Context:
-[1]
+[S1]
 The system uses dense retrieval and BM25 retrieval.
 """
 

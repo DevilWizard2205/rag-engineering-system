@@ -6,7 +6,7 @@ class MockLLM(LLM):
     def generate(self, prompt: str) -> str:
         return (
             "The system performs retrieval using dense "
-            "retrieval and BM25 retrieval [1]. "
+            "retrieval and BM25 retrieval [S1]. "
             "Reciprocal Rank Fusion combines results "
-            "from the different retrieval systems [3]."
+            "from the different retrieval systems [S3]."
         )
