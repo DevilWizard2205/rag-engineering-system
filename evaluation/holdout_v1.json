@@ -1,0 +1,594 @@
+[
+  {
+    "id": "h001",
+    "category": "paraphrase",
+    "question": "If a user reports one bad search result, which four details should I capture to reconstruct its position?",
+    "expected_answer": "Record the query, returned chunk IDs, retrieval scores and ranking positions.",
+    "expected_sources": [
+      "observability_chunk_0"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "observability_chunk_0": "Observability Observability helps developers understand what a RAG system is doing internally and diagnose problems when retrieval or generation produces unexpected results. Retrieval Debugging A retrieval system should expose enough information to understand why particular chunks were selected. Useful debugging information includes the query, retrieved chunk identifiers, retrieval scores, and ranking positions. Dense Retrieval Results"
+    }
+  },
+  {
+    "id": "h002",
+    "category": "paraphrase",
+    "question": "How can I follow a single request across log entries from the API, search and answer generation?",
+    "expected_answer": "Associate a request ID with the API request and include it in each component's logs.",
+    "expected_sources": [
+      "observability_chunk_5"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "observability_chunk_5": "A request identifier can be associated with each API request. The identifier can then be included in logs produced by different pipeline components, making it easier to trace a request from the API through retrieval and generation. Evaluation Observability Evaluation runs should record configuration information such as the chunking strategy, retrieval top-k, reranking configuration, and generation model."
+    }
+  },
+  {
+    "id": "h003",
+    "category": "paraphrase",
+    "question": "A developer wants a passage splitter that keeps whole sentences together up to a size limit. Which method does that?",
+    "expected_answer": "Sentence chunking groups complete sentences until the configured maximum.",
+    "expected_sources": [
+      "chunking_chunk_1"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "chunking_chunk_1": "Fixed-size chunking is simple and predictable, but it can split related sentences or sections across chunk boundaries. Sentence Chunking Sentence chunking groups complete sentences together until a configured maximum size is reached. This approach attempts to preserve sentence boundaries and can produce chunks that are easier to interpret than arbitrary character slices. Recursive Chunking Recursive chunking attempts to divide text using a hierarchy of separators."
+    }
+  },
+  {
+    "id": "h004",
+    "category": "paraphrase",
+    "question": "In the example recursive splitting strategy, what boundaries are tried before resorting to smaller separators, in order?",
+    "expected_answer": "Try paragraph, then line, then sentence boundaries.",
+    "expected_sources": [
+      "chunking_chunk_2"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "chunking_chunk_2": "A typical strategy can first attempt paragraph boundaries, then line boundaries, then sentence boundaries, and finally smaller separators if the resulting pieces are still too large. Recursive chunking attempts to preserve larger semantic structures while still respecting a maximum chunk size. Chunk Size Chunk size determines approximately how much text is placed into each chunk."
+    }
+  },
+  {
+    "id": "h005",
+    "category": "paraphrase",
+    "question": "Which named mathematical measure do the notes give as an example for comparing two text vectors?",
+    "expected_answer": "Cosine similarity.",
+    "expected_sources": [
+      "embeddings_chunk_1"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "embeddings_chunk_1": "The query vector can then be compared with stored document vectors to identify semantically similar chunks. Vector Similarity A vector database can compare a query embedding with stored embeddings and return the chunks that are most similar to the query. Cosine similarity is one common measure used for comparing embedding vectors. Embedding Model"
+    }
+  },
+  {
+    "id": "h006",
+    "category": "paraphrase",
+    "question": "After restarting the application, I want the indexed vectors to survive. What storage behavior provides that?",
+    "expected_answer": "Use persistent vector storage so indexed data survives process termination.",
+    "expected_sources": [
+      "indexing_chunk_2"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "indexing_chunk_2": "When a query embedding is provided, the vector database can return the chunks whose vectors are most similar to the query vector. Persistent Storage Persistent vector storage allows indexed data to survive after the application process stops. The storage location should normally be treated as application data rather than source code. Idempotent Indexing An indexing operation should avoid creating duplicate entries when the same document is processed repeatedly."
+    }
+  },
+  {
+    "id": "h007",
+    "category": "paraphrase",
+    "question": "Which two kinds of identifiers let an indexing job recognize entries it has already processed?",
+    "expected_answer": "Stable document IDs and chunk IDs identify existing entries.",
+    "expected_sources": [
+      "indexing_chunk_3"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "indexing_chunk_3": "Stable document and chunk identifiers can be used to detect existing entries. Content hashes can also help determine whether a document has changed since its previous indexing operation. Re-indexing When a document changes, the system should be able to update its indexed chunks. A re-indexing process can remove or replace the old chunks and then index the new chunks. This keeps the retrieval index synchronized with the source documents. Indexing Pipeline A typical indexing pipeline is:"
+    }
+  },
+  {
+    "id": "h008",
+    "category": "paraphrase",
+    "question": "When I inspect the lexical search stage alone, what should I record to see whether exact terms influenced the result?",
+    "expected_answer": "Record the BM25 ranking and BM25 scores of the retrieved chunks.",
+    "expected_sources": [
+      "observability_chunk_1"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "observability_chunk_1": "Dense retrieval debugging can record the query embedding search results and the similarity scores returned by the vector database. This helps determine whether relevant chunks are being retrieved through semantic similarity. BM25 Results BM25 debugging can record the lexical ranking and BM25 scores for retrieved chunks. This makes it possible to determine whether exact terms in the query are contributing to retrieval. Hybrid Retrieval Results"
+    }
+  },
+  {
+    "id": "h009",
+    "category": "paraphrase",
+    "question": "If I change only final top-k, which part of the pipeline receives a different number of passages?",
+    "expected_answer": "The generation stage receives the selected chunks after reranking.",
+    "expected_sources": [
+      "reranking_chunk_2"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "reranking_chunk_2": "Retrieval top-k determines how many candidates are considered before reranking. Final top-k determines how many chunks are passed to the generation stage after reranking. Using a larger retrieval top-k followed by a smaller final top-k allows the reranker to select the strongest evidence from a broader candidate set. Benefits of Reranking"
+    }
+  },
+  {
+    "id": "h010",
+    "category": "paraphrase",
+    "question": "What should an HTTP client learn about a failure, and which details should stay hidden?",
+    "expected_answer": "Return a useful error response without disclosing internal implementation details.",
+    "expected_sources": [
+      "system_design_chunk_3"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "system_design_chunk_3": "Document ingestion can fail because of invalid or unsupported files. Embedding can fail because of model or resource problems. Vector retrieval can fail because of database or persistence problems. Generation can fail because of model or API errors. The API should return useful error responses rather than exposing internal implementation details. Testing Unit tests should verify individual components such as loaders, chunkers, retrievers, citation extraction, and confidence calculations."
+    }
+  },
+  {
+    "id": "h011",
+    "category": "paraphrase",
+    "question": "Which packaging tools does the architecture suggest for reproducing the API and supporting services across environments?",
+    "expected_answer": "Docker and Docker Compose.",
+    "expected_sources": [
+      "architecture_chunk_6"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "architecture_chunk_6": "This makes it possible to compare different chunking, retrieval, reranking, and generation configurations. Deployment The complete system can be packaged using Docker and Docker Compose. Containerization allows the API, supporting services, and configuration to be reproduced consistently across environments."
+    }
+  },
+  {
+    "id": "h012",
+    "category": "paraphrase",
+    "question": "Which component takes PDF and HTML input and turns both into records with a shared text and metadata structure?",
+    "expected_answer": "The ingestion layer loads files and normalizes them into a common document representation.",
+    "expected_sources": [
+      "architecture_chunk_0"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "architecture_chunk_0": "RAG System Architecture A Retrieval-Augmented Generation system can be organized as a pipeline containing ingestion, indexing, retrieval, reranking, generation, and evaluation components. Ingestion Layer The ingestion layer loads source documents such as PDF, Markdown, TXT, and HTML files. The documents are normalized into a common document representation containing text and metadata. Content hashing can be used to identify duplicate documents and avoid unnecessary processing. Chunking Layer"
+    }
+  },
+  {
+    "id": "h013",
+    "category": "multi_document",
+    "question": "In the example API design, which path would I call to ask a question and which three response fields could I show beside the answer?",
+    "expected_answer": "Use /v1/ask. Display citations, retrieved sources and confidence information.",
+    "expected_sources": [
+      "architecture_chunk_5",
+      "system_design_chunk_6"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "architecture_chunk_5": "/health for service health checks /v1/ask for answering questions /v1/ingest for adding documents /v1/documents for listing indexed documents Evaluation Layer The evaluation layer runs a collection of golden questions through the RAG pipeline. It records retrieval results, generated answers, citations, confidence values, and evaluation metrics.",
+      "system_design_chunk_6": "A question-answering endpoint can accept a query and return the generated answer, citations, retrieved sources, and confidence information. An ingestion endpoint can accept documents and trigger indexing. A document endpoint can provide information about indexed documents. A health endpoint can indicate whether the service is running correctly. Production Readiness A production-oriented system should include:"
+    }
+  },
+  {
+    "id": "h014",
+    "category": "multi_document",
+    "question": "In the proposed API, which path accepts new documents, and what three steps follow loading in the example indexing sequence?",
+    "expected_answer": "Use /v1/ingest. Normalize metadata, detect duplicates and split documents into chunks.",
+    "expected_sources": [
+      "architecture_chunk_5",
+      "indexing_chunk_4"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "architecture_chunk_5": "/health for service health checks /v1/ask for answering questions /v1/ingest for adding documents /v1/documents for listing indexed documents Evaluation Layer The evaluation layer runs a collection of golden questions through the RAG pipeline. It records retrieval results, generated answers, citations, confidence values, and evaluation metrics.",
+      "indexing_chunk_4": "Load documents. Normalize metadata. Detect duplicates. Split documents into chunks. Generate embeddings. Update the dense index. Update the sparse index. Store metadata required for retrieval and debugging. Indexing and Retrieval Consistency The dense and sparse indexes should represent the same version of the underlying chunks."
+    }
+  },
+  {
+    "id": "h015",
+    "category": "multi_document",
+    "question": "A team switches to much heavier overlap. Why could the index become more expensive, and which metadata fields identify each fragment's parent and place?",
+    "expected_answer": "Heavier overlap creates more chunks, increasing storage and retrieval costs. Original document ID and chunk position identify the parent and place.",
+    "expected_sources": [
+      "chunking_chunk_3",
+      "indexing_chunk_0"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "chunking_chunk_3": "Very small chunks can lose surrounding context, while very large chunks can contain irrelevant information and increase the amount of context passed to later stages. Chunk Overlap Chunk overlap is the amount of text shared between consecutive chunks. Overlap can help preserve information that crosses chunk boundaries, but excessive overlap increases the number of chunks and therefore increases storage and retrieval costs.",
+      "indexing_chunk_0": "Indexing Indexing is the process of preparing document chunks so that they can be searched efficiently during retrieval. Chunk Preparation Before indexing, documents are divided into chunks and each chunk receives an identifier and metadata. The metadata can include the original document identifier, chunk position, source, file type, and content hash. Dense Index A dense index stores embedding vectors representing document chunks."
+    }
+  },
+  {
+    "id": "h016",
+    "category": "multi_document",
+    "question": "We doubled the shortlist sent to a cross-encoder. Why might this slow down the system, and which timing should we log to isolate the effect?",
+    "expected_answer": "The cross-encoder processes each query-chunk pair, so more candidates require more computation. Measure reranking latency separately.",
+    "expected_sources": [
+      "reranking_chunk_3",
+      "observability_chunk_4"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "reranking_chunk_3": "Reranking can improve the quality of the final context by moving highly relevant chunks above candidates that were initially ranked highly by lexical or embedding-based retrieval. It can therefore reduce the amount of irrelevant information passed to the language model. Computational Cost Cross-encoder reranking requires processing each query-chunk pair. Increasing the number of candidates therefore increases reranking computation.",
+      "observability_chunk_4": "Useful measurements include ingestion time, embedding time, dense retrieval latency, BM25 latency, reranking latency, and generation latency. Breaking total latency into individual stages makes performance bottlenecks easier to identify. Error Logging Errors should be logged with enough context to diagnose failures while avoiding sensitive information. Examples include document loading failures, embedding errors, vector database errors, model errors, and API request failures. Request Tracing"
+    }
+  },
+  {
+    "id": "h017",
+    "category": "multi_document",
+    "question": "A user remembers a rare part number exactly. Which retrieval algorithm suits this input, and what representation does its index store for each chunk?",
+    "expected_answer": "BM25 is suited to exact identifiers. The sparse index stores lexical information from tokenized chunks.",
+    "expected_sources": [
+      "retrieval_chunk_1",
+      "indexing_chunk_1"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "retrieval_chunk_1": "Dense retrieval is useful when the wording of a query differs from the wording used in the source documents because embeddings can capture semantic similarity. Sparse Retrieval Sparse retrieval uses lexical information from the text. BM25 is a common sparse retrieval algorithm. It scores documents based on the occurrence and importance of query terms. BM25 can be particularly useful when exact terms, names, identifiers, or technical keywords appear in both the query and the document.",
+      "indexing_chunk_1": "During indexing, an embedding model converts each chunk into a numerical vector. The vectors are stored in a vector database such as ChromaDB. Sparse Index A sparse index stores lexical information that can be used by algorithms such as BM25. The text of each chunk is tokenized and added to the sparse retrieval index. Vector Database A vector database stores embeddings together with the corresponding chunk text and metadata."
+    }
+  },
+  {
+    "id": "h018",
+    "category": "multi_document",
+    "question": "A client can display every source number, yet an answer links claims to the wrong passages. What does citation validation check and which evaluation property captures the remaining problem?",
+    "expected_answer": "Validation checks whether references point to valid context sources. Citation accuracy concerns whether the cited evidence actually supports each associated claim.",
+    "expected_sources": [
+      "generation_chunk_2",
+      "evaluation_chunk_4"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "generation_chunk_2": "Citations Retrieved context can be assigned source numbers such as [1] , [2] , and [3] . The generated answer can reference these source numbers to show which retrieved pieces of evidence support each statement. Citation Validation Citation validation checks whether citations produced by the language model refer to valid context sources. For example, if only five context sources were provided, a citation such as [7] is invalid. Citation Coverage",
+      "evaluation_chunk_4": "Citation Accuracy Citation accuracy measures whether the citations in the generated answer correctly refer to the evidence supporting the associated claims. Evaluation Pipeline An evaluation pipeline can run a collection of golden questions through the complete RAG system. The pipeline can record retrieval results, generated answers, citations, confidence scores, and evaluation metrics."
+    }
+  },
+  {
+    "id": "h019",
+    "category": "multi_document",
+    "question": "I want a test that starts with a user query and finishes with a grounded response. What type of test is that, and what two inputs should the generation prompt contain?",
+    "expected_answer": "Use an end-to-end test. The generation prompt contains the user's question and retrieved context.",
+    "expected_sources": [
+      "system_design_chunk_4",
+      "generation_chunk_1"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "system_design_chunk_4": "Integration tests should verify that multiple components work together correctly. End-to-end tests should verify the complete flow from a user query to a grounded answer. Evaluation tests should measure retrieval and generation quality using a fixed golden dataset. Reproducibility Experiments should record the configuration used to produce their results. Changing the embedding model, chunking strategy, retrieval parameters, reranker, or generation model can change system performance.",
+      "generation_chunk_1": "A grounded generation system instructs the language model to answer using the retrieved context rather than relying on unsupported outside information. Grounding reduces the risk of generating information that is not supported by the indexed documents. Prompt Construction The prompt contains the user's question together with the retrieved context. A clear prompt can instruct the language model to use only the provided context and to indicate when the available information is insufficient."
+    }
+  },
+  {
+    "id": "h020",
+    "category": "multi_document",
+    "question": "What kinds of matches do the dense and BM25 stages find, and what should I log to reconstruct how their rankings were combined?",
+    "expected_answer": "Dense retrieval finds semantic matches and BM25 finds lexical matches. Log each method's pre-fusion ranking, RRF scores and the final candidate order.",
+    "expected_sources": [
+      "architecture_chunk_2",
+      "observability_chunk_2"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "architecture_chunk_2": "The resulting indexes allow the system to retrieve candidate chunks efficiently. Retrieval Layer The retrieval layer receives a user query and searches the indexed chunks. Dense retrieval identifies semantically similar chunks, while BM25 identifies chunks with relevant lexical terms. A hybrid retriever can combine the rankings from both approaches using Reciprocal Rank Fusion. Reranking Layer The initial candidate results can be passed to a cross-encoder reranker.",
+      "observability_chunk_2": "A hybrid retriever can record the rankings produced by each retrieval method before fusion. The system can also record the Reciprocal Rank Fusion scores and the final candidate ordering. This allows developers to determine which retrieval method contributed a particular candidate. Reranking Results Reranking diagnostics can record the candidates passed to the cross-encoder and the relevance score assigned to each candidate."
+    }
+  },
+  {
+    "id": "h021",
+    "category": "multi_document",
+    "question": "A lookup fails because of a persistence problem. Which component is affected, and how should logs balance troubleshooting and privacy?",
+    "expected_answer": "Vector retrieval can fail due to persistence problems. Log enough context to diagnose the failure while avoiding sensitive information.",
+    "expected_sources": [
+      "system_design_chunk_3",
+      "observability_chunk_4"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "system_design_chunk_3": "Document ingestion can fail because of invalid or unsupported files. Embedding can fail because of model or resource problems. Vector retrieval can fail because of database or persistence problems. Generation can fail because of model or API errors. The API should return useful error responses rather than exposing internal implementation details. Testing Unit tests should verify individual components such as loaders, chunkers, retrievers, citation extraction, and confidence calculations.",
+      "observability_chunk_4": "Useful measurements include ingestion time, embedding time, dense retrieval latency, BM25 latency, reranking latency, and generation latency. Breaking total latency into individual stages makes performance bottlenecks easier to identify. Error Logging Errors should be logged with enough context to diagnose failures while avoiding sensitive information. Examples include document loading failures, embedding errors, vector database errors, model errors, and API request failures. Request Tracing"
+    }
+  },
+  {
+    "id": "h022",
+    "category": "multi_document",
+    "question": "For a benchmark that requires combining two passages, what kind of question should I write and which output limit could prevent both passages reaching generation even if reranking finds them?",
+    "expected_answer": "Use a multi-hop question. Final top-k limits how many chunks reach generation, so a limit of one prevents both passages reaching it.",
+    "expected_sources": [
+      "evaluation_chunk_1",
+      "reranking_chunk_2"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "evaluation_chunk_1": "These questions test whether the retrieval system can find obvious supporting evidence. Multi-Hop Questions Multi-hop questions require information from multiple pieces of evidence. A system must retrieve the relevant chunks and combine their information to answer these questions correctly. Unanswerable Questions Unanswerable questions ask for information that is not present in the knowledge base.",
+      "reranking_chunk_2": "Retrieval top-k determines how many candidates are considered before reranking. Final top-k determines how many chunks are passed to the generation stage after reranking. Using a larger retrieval top-k followed by a smaller final top-k allows the reranker to select the strongest evidence from a broader candidate set. Benefits of Reranking"
+    }
+  },
+  {
+    "id": "h023",
+    "category": "misleading_premise",
+    "question": "Since a cross-encoder embeds the question and passage separately before comparison, how does it calculate relevance?",
+    "expected_answer": "The premise is incorrect. The cross-encoder processes the query and passage together to score their relevance.",
+    "expected_sources": [
+      "reranking_chunk_1"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "reranking_chunk_1": "Unlike a bi-encoder embedding model, the cross-encoder directly processes the query and document together when calculating relevance. Reranking Process The reranker receives the query and the candidate chunks produced by the retrieval stage. Each query-chunk pair is scored independently. The candidates are then sorted by their relevance scores, and the highest-scoring chunks are selected for the final context. Retrieval Top-K vs Final Top-K"
+    }
+  },
+  {
+    "id": "h024",
+    "category": "misleading_premise",
+    "question": "Our teammate insists fixed-size slicing always keeps related sentences in the same piece. What limitation did they miss?",
+    "expected_answer": "Fixed-size slicing can split related sentences or sections across chunk boundaries.",
+    "expected_sources": [
+      "chunking_chunk_1"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "chunking_chunk_1": "Fixed-size chunking is simple and predictable, but it can split related sentences or sections across chunk boundaries. Sentence Chunking Sentence chunking groups complete sentences together until a configured maximum size is reached. This approach attempts to preserve sentence boundaries and can produce chunks that are easier to interpret than arbitrary character slices. Recursive Chunking Recursive chunking attempts to divide text using a hierarchy of separators."
+    }
+  },
+  {
+    "id": "h025",
+    "category": "misleading_premise",
+    "question": "If a vector collection allows any dimensions to be mixed, why bother checking a new encoder's output width?",
+    "expected_answer": "The premise is false. Vectors in one collection must have compatible dimensions, and models can output different dimensions.",
+    "expected_sources": [
+      "embeddings_chunk_3"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "embeddings_chunk_3": "Different embedding models can produce vectors with different dimensions. Vectors stored in the same vector collection must use a compatible dimensionality. Indexing and Retrieval Embeddings are normally generated during document indexing and stored in a vector database. During retrieval, only the query needs to be embedded again before performing the vector search. This avoids recomputing document embeddings for every user query."
+    }
+  },
+  {
+    "id": "h026",
+    "category": "misleading_premise",
+    "question": "Is it safe to refresh only the dense index because hybrid retrieval automatically reconciles stale lexical records?",
+    "expected_answer": "No. Both indexes should reflect the same chunk version. Mixing old and new entries can produce inconsistent results.",
+    "expected_sources": [
+      "indexing_chunk_4",
+      "indexing_chunk_5"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "indexing_chunk_4": "Load documents. Normalize metadata. Detect duplicates. Split documents into chunks. Generate embeddings. Update the dense index. Update the sparse index. Store metadata required for retrieval and debugging. Indexing and Retrieval Consistency The dense and sparse indexes should represent the same version of the underlying chunks.",
+      "indexing_chunk_5": "If one index contains outdated chunks while another contains newer chunks, hybrid retrieval can produce inconsistent results."
+    }
+  },
+  {
+    "id": "h027",
+    "category": "misleading_premise",
+    "question": "A colleague says every candidate from the first search must go to the generator. How do the two top-k settings challenge that assumption?",
+    "expected_answer": "Retrieval top-k controls the candidate pool. A smaller final top-k can send only the strongest reranked chunks to generation.",
+    "expected_sources": [
+      "reranking_chunk_2"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "reranking_chunk_2": "Retrieval top-k determines how many candidates are considered before reranking. Final top-k determines how many chunks are passed to the generation stage after reranking. Using a larger retrieval top-k followed by a smaller final top-k allows the reranker to select the strongest evidence from a broader candidate set. Benefits of Reranking"
+    }
+  },
+  {
+    "id": "h028",
+    "category": "misleading_premise",
+    "question": "Our team thinks the largest chunks always give the cleanest evidence. Which drawback does the chunking guide describe?",
+    "expected_answer": "Large chunks may include irrelevant text and increase the amount of context passed downstream.",
+    "expected_sources": [
+      "chunking_chunk_3"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "chunking_chunk_3": "Very small chunks can lose surrounding context, while very large chunks can contain irrelevant information and increase the amount of context passed to later stages. Chunk Overlap Chunk overlap is the amount of text shared between consecutive chunks. Overlap can help preserve information that crosses chunk boundaries, but excessive overlap increases the number of chunks and therefore increases storage and retrieval costs."
+    }
+  },
+  {
+    "id": "h029",
+    "category": "misleading_premise",
+    "question": "A tester says a golden dataset must contain only easy single-passage lookups. What does the evaluation guide recommend instead?",
+    "expected_answer": "It recommends a variety of question types beyond straightforward single-chunk questions.",
+    "expected_sources": [
+      "evaluation_chunk_0"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "evaluation_chunk_0": "Evaluation Evaluation measures how well a Retrieval-Augmented Generation system retrieves evidence and produces answers supported by that evidence. Golden Questions A golden evaluation dataset contains questions with expected answers or expected supporting information. A useful evaluation set should contain different types of questions rather than only straightforward questions. Straightforward Questions Straightforward questions can usually be answered directly from a single relevant chunk."
+    }
+  },
+  {
+    "id": "h030",
+    "category": "misleading_premise",
+    "question": "Someone claims a vector database holds only vectors. Which other information can it keep with them?",
+    "expected_answer": "The database can also store the corresponding chunk text and metadata.",
+    "expected_sources": [
+      "indexing_chunk_1"
+    ],
+    "should_abstain": false,
+    "evidence": {
+      "indexing_chunk_1": "During indexing, an embedding model converts each chunk into a numerical vector. The vectors are stored in a vector database such as ChromaDB. Sparse Index A sparse index stores lexical information that can be used by algorithms such as BM25. The text of each chunk is tokenized and added to the sparse retrieval index. Vector Database A vector database stores embeddings together with the corresponding chunk text and metadata."
+    }
+  },
+  {
+    "id": "h031",
+    "category": "unsupported_claim",
+    "question": "A slide says the reranker cut irrelevant context by 37% in our deployment. Which recorded experiment established that figure?",
+    "expected_answer": null,
+    "expected_sources": [],
+    "should_abstain": true,
+    "missing_information": "No such measured reduction or supporting experiment is provided."
+  },
+  {
+    "id": "h032",
+    "category": "unsupported_claim",
+    "question": "I heard our team moved from Docker Compose to Kubernetes. What was the migration date?",
+    "expected_answer": null,
+    "expected_sources": [],
+    "should_abstain": true,
+    "missing_information": "There is no recorded migration or migration date."
+  },
+  {
+    "id": "h033",
+    "category": "unsupported_claim",
+    "question": "The report allegedly shows that sentence chunking beat recursive splitting on legal PDFs. What was the winning margin?",
+    "expected_answer": null,
+    "expected_sources": [],
+    "should_abstain": true,
+    "missing_information": "No benchmark comparing these strategies on legal PDFs is present."
+  },
+  {
+    "id": "h034",
+    "category": "unsupported_claim",
+    "question": "A coworker claims every stored vector has exactly 768 dimensions here. Which configured model proves that claim?",
+    "expected_answer": null,
+    "expected_sources": [],
+    "should_abstain": true,
+    "missing_information": "The corpus does not establish this deployment's embedding width or configured model."
+  },
+  {
+    "id": "h035",
+    "category": "unsupported_claim",
+    "question": "Which incident report documents the outage supposedly caused by a broken BM25 index last Friday?",
+    "expected_answer": null,
+    "expected_sources": [],
+    "should_abstain": true,
+    "missing_information": "No production incident report or dated outage is described."
+  },
+  {
+    "id": "h036",
+    "category": "unsupported_claim",
+    "question": "An engineer claims the team mandated an RRF constant of 80. Which policy document authorized that value?",
+    "expected_answer": null,
+    "expected_sources": [],
+    "should_abstain": true,
+    "missing_information": "The corpus contains no such policy or fixed value."
+  },
+  {
+    "id": "h037",
+    "category": "ambiguous",
+    "question": "Which of the two runs I mentioned earlier should I keep?",
+    "expected_answer": null,
+    "expected_sources": [],
+    "should_abstain": true,
+    "missing_information": "Neither the two runs nor a decision criterion is supplied."
+  },
+  {
+    "id": "h038",
+    "category": "ambiguous",
+    "question": "Can you tell me which component produced this number?",
+    "expected_answer": null,
+    "expected_sources": [],
+    "should_abstain": true,
+    "missing_information": "There is no value, metric name or trace to identify."
+  },
+  {
+    "id": "h039",
+    "category": "ambiguous",
+    "question": "Which of those entries should I remove from my collection?",
+    "expected_answer": null,
+    "expected_sources": [],
+    "should_abstain": true,
+    "missing_information": "The entries and criteria for removing them are unspecified."
+  },
+  {
+    "id": "h040",
+    "category": "ambiguous",
+    "question": "Which of the settings in my screenshot explains the regression?",
+    "expected_answer": null,
+    "expected_sources": [],
+    "should_abstain": true,
+    "missing_information": "No screenshot or description of the regression is supplied."
+  },
+  {
+    "id": "h041",
+    "category": "ambiguous",
+    "question": "Did changing it help the second stage in our last comparison?",
+    "expected_answer": null,
+    "expected_sources": [],
+    "should_abstain": true,
+    "missing_information": "Neither the change nor the stages and measurements of the comparison are given."
+  },
+  {
+    "id": "h042",
+    "category": "ambiguous",
+    "question": "Which source in my previous answer should I correct first?",
+    "expected_answer": null,
+    "expected_sources": [],
+    "should_abstain": true,
+    "missing_information": "The previous answer and its source mappings are not supplied."
+  },
+  {
+    "id": "h043",
+    "category": "unanswerable",
+    "question": "What exact cron expression schedules the nightly reindex job for this application?",
+    "expected_answer": null,
+    "expected_sources": [],
+    "should_abstain": true,
+    "missing_information": "No schedule or cron expression is documented."
+  },
+  {
+    "id": "h044",
+    "category": "unanswerable",
+    "question": "How many days does this deployment retain request traces before deletion?",
+    "expected_answer": null,
+    "expected_sources": [],
+    "should_abstain": true,
+    "missing_information": "No retention policy is stated."
+  },
+  {
+    "id": "h045",
+    "category": "unanswerable",
+    "question": "Which TCP port is the production API listening on?",
+    "expected_answer": null,
+    "expected_sources": [],
+    "should_abstain": true,
+    "missing_information": "The production port is unspecified."
+  },
+  {
+    "id": "h046",
+    "category": "unanswerable",
+    "question": "What exact percentile target is specified in the service-level agreement for reranking?",
+    "expected_answer": null,
+    "expected_sources": [],
+    "should_abstain": true,
+    "missing_information": "No service-level agreement or percentile target is given."
+  },
+  {
+    "id": "h047",
+    "category": "unanswerable",
+    "question": "Which language pairs were included in the multilingual retrieval benchmark?",
+    "expected_answer": null,
+    "expected_sources": [],
+    "should_abstain": true,
+    "missing_information": "No multilingual benchmark or language pairs are described."
+  },
+  {
+    "id": "h048",
+    "category": "unanswerable",
+    "question": "What are the precise BM25 k1 and b values in this index?",
+    "expected_answer": null,
+    "expected_sources": [],
+    "should_abstain": true,
+    "missing_information": "The index's BM25 parameter values are absent."
+  },
+  {
+    "id": "h049",
+    "category": "unanswerable",
+    "question": "Which OCR engine is configured for scanned PDFs in this deployment?",
+    "expected_answer": null,
+    "expected_sources": [],
+    "should_abstain": true,
+    "missing_information": "No configured OCR engine is identified."
+  },
+  {
+    "id": "h050",
+    "category": "unanswerable",
+    "question": "What exact HTTP status code does the deployed ingestion endpoint return for an unsupported file?",
+    "expected_answer": null,
+    "expected_sources": [],
+    "should_abstain": true,
+    "missing_information": "No implementation-specific response status is documented."
+  }
+]
