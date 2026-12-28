@@ -1,0 +1,155 @@
+# RAG Engineering System
+
+A Python pipeline that searches documents, answers questions with numbered citations, and can withhold an answer when the evidence is insufficient. It combines local hybrid search with NVIDIA Nemotron and includes tools to inspect where retrieval, citation selection, or verification failed.
+
+[Quick start](#quick-start) · [How it works](#how-it-works) · [Evaluation](#evaluation) · [Detailed results](evaluation/RESULTS.md)
+
+## Example
+
+> **Question** — Which boundaries does recursive splitting try first, in order?
+>
+> **Answer** — Paragraph boundaries, then line boundaries, then sentence boundaries [S1]
+
+In this [recorded repair](evaluation/RESULTS.md), the original draft had no citation. The repair step added `[S1]`, which points to the first retrieved passage, `chunking_chunk_2`, from [the chunking guide](data/raw/seed/chunking.md). The number is local to one answer. Plain numbers such as `[7]` in a document remain literal text.
+
+## Quick start
+
+Use Python 3.12. Run commands from the repository root. The first model download requires internet access. Indexing, local retrieval, and the offline tests require no NVIDIA key.
+
+### 1. Install in a new environment
+
+```powershell
+git clone https://github.com/DevilWizard2205/rag-engineering-system.git
+cd rag-engineering-system
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pip check
+```
+
+On Linux or macOS, replace the environment creation and activation commands with `python3.12 -m venv .venv` and `source .venv/bin/activate`.
+
+### 2. Index the sample corpus
+
+```powershell
+python -m scripts.index_seed_data
+python -m evaluation.holdout
+```
+
+The [sample corpus](data/raw/seed/) contains 10 Markdown files. On a fresh index, expect 55 chunks and validation of 50 questions. Validation checks the reference passages without running generation. The index lives under `data/chroma/`. Keep this collection separate from custom documents when reproducing the benchmark.
+
+### 3. Try local retrieval
+
+Run the following in a Python session from the repository root.
+
+```python
+from app.retrieval.embeddings import EmbeddingModel
+from app.retrieval.hybrid import HybridRetriever
+from app.retrieval.vector_store import ChromaVectorStore
+
+retriever = HybridRetriever(
+    vector_store=ChromaVectorStore(),
+    embedding_model=EmbeddingModel(),
+)
+query = "What is hybrid retrieval?"
+for chunk, score in retriever.search(query, retrieval_top_k=10, final_top_k=5):
+    print(chunk.id, round(score, 3), chunk.text[:100])
+```
+
+### 4. Generate a cited answer
+
+For a new checkout, copy the template to `.env` and set `NVIDIA_API_KEY` there. Keep the key private. Live generation sends the question and retrieved text to NVIDIA. Use documents you are authorized to share with the service.
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+After setting the key, run the [single-question demo](scripts/test_rag_nemotron.py).
+
+```powershell
+python -m scripts.test_rag_nemotron
+```
+
+The demo uses the OpenAI Python client with NVIDIA's endpoint. It prints the answer, citations, scores, abstention decision, and ranked sources. Its default checks cover source numbers and confidence. For claim-level verification, reuse the retriever and query from step 3 with the key configured.
+
+```python
+from app.generation.evidence_verifier import EvidenceVerifier
+from app.generation.nemotron_llm import NemotronLLM
+from app.generation.pipeline import RAGPipeline
+
+llm = NemotronLLM()
+pipeline = RAGPipeline(
+    retriever=retriever,
+    llm=llm,
+    evidence_verifier=EvidenceVerifier(llm),
+    citation_repair=False,
+)
+result = pipeline.ask(query)
+print(result["answer"])
+print(result["verification_checks"], result["abstention_reason"])
+```
+
+## How it works
+
+```mermaid
+flowchart TD
+    D[PDF, Markdown, HTML or text] --> C[Load and split into chunks]
+    C --> V[ChromaDB vectors and passages]
+    V --> B[BM25 keyword search]
+    V --> E[Dense vector search]
+    Q[Question] --> B
+    Q --> E
+    B --> F[Reciprocal Rank Fusion]
+    E --> F
+    F --> R[Cross-encoder reranking]
+    R --> G[Nemotron with top 5 passages]
+    G --> X[Citation checks and optional evidence verification]
+    X --> A[Cited answer or abstention]
+```
+
+| Stage | Implementation |
+| --- | --- |
+| [Ingestion](app/ingestion/) | Text extraction, metadata, content hashes, and fixed-size, sentence, or recursive chunking |
+| [Indexing](app/indexing/) | Persistent upserts by chunk ID. The seed script uses a 500-character recursive splitter. |
+| [Retrieval](app/retrieval/hybrid.py) | BM25 over recovered text plus `all-MiniLM-L6-v2` embeddings. Rank fusion selects up to 10 candidates. |
+| [Reranking](app/retrieval/reranker.py) | `cross-encoder/ms-marco-MiniLM-L-6-v2` scores question-passage pairs and keeps the top 5. |
+| [Generation](app/generation/pipeline.py) | `nvidia/nemotron-3.5-lightning-30b-a3b` generates a draft from numbered passages. |
+| [Verification](app/generation/evidence_verifier.py) | Optional model review checks relevance, support, and attribution. Local checks validate quoted excerpts against their passages. |
+
+With verification enabled, the verifier decides whether a validly cited draft passes. The composite confidence score remains diagnostic. Without a verifier, the pipeline uses a confidence threshold. These scores are heuristic.
+
+[Optional citation repair](app/generation/citation_repair.py) makes at most one source-selection attempt for an eligible failure. Python attaches the proposed markers to the existing sentences and reruns verification. Repair requires a verifier and defaults to off.
+
+## Evaluation
+
+The [development set](evaluation/golden_questions.json) and [holdout v1](evaluation/holdout_v1.json) each contain 50 synthetic questions over the same corpus. Holdout v1 includes 30 answerable questions and 20 expected abstentions.
+
+| Holdout v1 measure | Result |
+| --- | ---: |
+| At least one expected passage in the top five | 29/30 (96.7%) |
+| All expected passages in the top five | 23/30 (76.7%) |
+| Answer-or-abstain agreement, original | 43/50 (86%) |
+| Answer-or-abstain agreement, paired repair replay | 46/50 (92%) |
+
+**What the replay revealed.** Three of five eligible refusals became answers. Two of the three had full citation support on review. In the third, the verifier accepted a timing recommendation citing a passage about rankings and scores. The replay added nine model calls and 18.49 seconds in total. Repair remains experimental.
+
+Agreement measures the decision to answer or abstain. Overall factual accuracy was not measured. The replay reused the saved drafts and passages, and these examples informed development. See the [evaluation protocol](evaluation/HOLDOUT.md) and [case-by-case review](evaluation/RESULTS.md).
+
+### Run checks
+
+This focused offline suite uses test doubles and requires no model downloads or API keys.
+
+```powershell
+python -m pytest -q tests/test_citation_markers.py tests/test_evidence_verifier.py tests/test_attribution.py tests/test_verification_guard.py tests/test_holdout.py tests/test_citation_repair.py tests/test_compare_repair.py tests/test_repair_mapping.py
+```
+
+For a live benchmark, configure the NVIDIA key and index the seed corpus first. Both commands below can make API calls. Completed cases are checkpointed under `evaluation/results/` and can be resumed with the same command.
+
+```powershell
+python -m evaluation.holdout --run
+python -m evaluation.compare_repair --run
+```
+
+## Roadmap
+
+The current interface is Python scripts. Planned work includes a FastAPI service, request tracing, Docker packaging, a browser interface for inspecting sources, and evaluation on independently labeled documents.
