@@ -1,3 +1,5 @@
+from dataclasses import asdict
+
 from app.generation.context import ContextBuilder
 from app.generation.prompt import PromptBuilder
 from app.generation.citations import CitationExtractor
@@ -98,6 +100,7 @@ class RAGPipeline:
         # 10. Evidence verification
         verification_status = "not_run"
         verification_error = None
+        verification_checks = None
         abstention_reason = None
 
         if not results:
@@ -117,18 +120,26 @@ class RAGPipeline:
         elif self.evidence_verifier is not None:
 
             try:
-                supported = self.evidence_verifier.verify(
+                decision = self.evidence_verifier.evaluate(
                     query=query,
                     answer=raw_answer,
                     results=results,
                     citations=citations,
                 )
 
-                if supported:
+                verification_checks = asdict(decision)
+                if decision.accepted:
                     verification_status = "supported"
                 else:
                     verification_status = "insufficient"
-                    abstention_reason = "unsupported_answer"
+                    if decision.relevant is None:
+                        abstention_reason = "invalid_citation_placement"
+                    elif not decision.relevant:
+                        abstention_reason = "irrelevant_answer"
+                    elif not decision.faithful:
+                        abstention_reason = "unsupported_answer"
+                    else:
+                        abstention_reason = "incorrect_attribution"
 
             except Exception as error:
                 verification_status = "error"
@@ -163,6 +174,7 @@ class RAGPipeline:
             "retrieval_confidence": retrieval_confidence,
             "confidence": composite_confidence,
             "verification_status": verification_status,
+            "verification_checks": verification_checks,
             "verification_error": verification_error,
             "abstention_reason": abstention_reason,
             "abstained": should_abstain,

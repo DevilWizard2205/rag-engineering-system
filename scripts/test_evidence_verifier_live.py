@@ -1,12 +1,58 @@
+import argparse
+from dataclasses import asdict
 from types import SimpleNamespace
 
-from app.generation.nemotron_llm import NemotronLLM
 from app.generation.evidence_verifier import EvidenceVerifier
 
 
 def main():
 
+    parser = argparse.ArgumentParser()
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--attribution", action="store_true", help="Only run the three attribution cases")
+    mode.add_argument("--q048", action="store_true", help="Run only the paired q048 checks")
+    args = parser.parse_args()
+    from app.generation.nemotron_llm import NemotronLLM
+
     verifier = EvidenceVerifier(NemotronLLM())
+    question = (
+        "Why does a RAG system normally embed documents during indexing "
+        "instead of recomputing their embeddings for every user query?"
+    )
+    passage = (
+        "Different embedding models can produce vectors with different dimensions. "
+        "Vectors stored in the same vector collection must use a compatible dimensionality. "
+        "Indexing and Retrieval Embeddings are normally generated during document indexing "
+        "and stored in a vector database. During retrieval, only the query needs to be "
+        "embedded again before performing the vector search. This avoids recomputing "
+        "document embeddings for every user query."
+    )
+    paired = [
+        {
+            "name": "q048: previous off-topic answer",
+            "question": question,
+            "evidence": [passage],
+            "answer": (
+                "Because embedding models can produce vectors with different dimensions, "
+                "and vectors stored in the same vector collection must use a compatible "
+                "dimensionality [S1]."
+            ),
+            "citations": [1],
+            "expected": False,
+            "checks": {"relevant": False},
+        },
+        {
+            "name": "q048: answers the comparison",
+            "question": question,
+            "evidence": [passage],
+            "answer": (
+                "Storing document embeddings at indexing time lets the system embed only "
+                "the query during search, avoiding repeated document computation [S1]."
+            ),
+            "citations": [1],
+            "expected": True,
+        },
+    ]
 
     cases = [
         {
@@ -27,6 +73,7 @@ def main():
             ],
             "answer": "BM25 is a dense embedding model. [S1]",
             "citations": [1],
+            "checks": {"relevant": True, "faithful": False, "citations_correct": False},
             "expected": False,
         },
         {
@@ -37,6 +84,7 @@ def main():
             ],
             "answer": "BM25 achieves 99% accuracy. [S1]",
             "citations": [1],
+            "checks": {"relevant": True, "faithful": False, "citations_correct": False},
             "expected": False,
         },
         {
@@ -50,6 +98,7 @@ def main():
                 "that always outperforms dense retrieval. [S1]"
             ),
             "citations": [1],
+            "checks": {"relevant": True, "faithful": False, "citations_correct": False},
             "expected": False,
         },
         {
@@ -67,6 +116,7 @@ def main():
             "expected": True,
         },
         {
+            "attribution": True,
             "name": "Incorrect citation attribution",
             "question": "How does dense retrieval work?",
             "evidence": [
@@ -75,11 +125,36 @@ def main():
             ],
             "answer": "Dense retrieval uses numerical embeddings. [S1]",
             "citations": [1],
+            "checks": {"relevant": True, "faithful": False, "citations_correct": False},
             "expected": False,
         },
     ]
 
+    cases.append({
+        "attribution": True,
+        "name": "Swapped sources",
+        "question": "What do dense retrieval and BM25 use?",
+        "evidence": ["Dense retrieval uses embeddings.", "BM25 uses lexical matching."],
+        "answer": "Dense retrieval uses embeddings [S2]. BM25 uses lexical matching [S1].",
+        "citations": [1, 2],
+        "expected": False,
+        "checks": {"relevant": True, "faithful": True, "citations_correct": False},
+    })
+    cases.append({
+        "attribution": True,
+        "name": "Correctly paired sources",
+        "question": "What do dense retrieval and BM25 use?",
+        "evidence": ["Dense retrieval uses embeddings.", "BM25 uses lexical matching."],
+        "answer": "Dense retrieval uses embeddings [S1]. BM25 uses lexical matching [S2].",
+        "citations": [1, 2],
+        "expected": True,
+    })
+    if args.attribution:
+        cases = [case for case in cases if case.get("attribution")]
+    else:
+        cases = paired if args.q048 else cases + paired
     passed = 0
+    model_passed = 0
 
     for case in cases:
 
@@ -92,14 +167,28 @@ def main():
         print("Test:", case["name"])
 
         try:
-            supported = verifier.verify(
+            review = verifier.review(
                 query=case["question"],
                 answer=case["answer"],
                 results=results,
                 citations=case["citations"],
             )
 
-            correct = supported == case["expected"]
+            def matches(decision):
+                checks = asdict(decision)
+                return decision.accepted == case["expected"] and all(
+                    checks[key] == value for key, value in case.get("checks", {}).items()
+                )
+
+            model_passed += int(matches(review.model))
+            correct = matches(review.final)
+            supported = review.final.accepted
+            print("Model checks:", asdict(review.model))
+            print("Final checks:", asdict(review.final))
+            for warning in review.warnings:
+                print("Local check:", warning)
+            if case.get("checks"):
+                print("Expected checks:", case["checks"])
             passed += int(correct)
 
             print("Expected:", case["expected"])
@@ -109,9 +198,11 @@ def main():
         except Exception as error:
             print("ERROR:", error)
 
-    print(f"\nPassed: {passed}/{len(cases)}")
+    print(f"\nModel only: {model_passed}/{len(cases)}")
+    print(f"Final decisions: {passed}/{len(cases)}")
+    if passed != len(cases):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
     main()
-    

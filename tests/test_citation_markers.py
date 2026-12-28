@@ -1,3 +1,4 @@
+import json
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -40,19 +41,26 @@ class CitationMarkerTests(unittest.TestCase):
 
     def test_verifier_keeps_source_number(self):
         judge = Mock()
-        judge.generate.return_value = "SUPPORTED"
+        judge.generate.return_value = (
+            '{"relevant":true,"faithful":true,"groups":{"C1":'
+            '{"supported":true,"quotes":{"[S2]":"A second passage."}}}}'
+        )
         self.assertTrue(EvidenceVerifier(judge).verify(
             "What is next?", "A second passage. [S2]", self.results, [2]
         ))
         prompt = judge.generate.call_args.args[0]
-        self.assertIn("[S2]\nA second passage.", prompt)
+        payload = json.loads(prompt.split("Input JSON:\n", 1)[1])
+        self.assertEqual(payload["groups"]["C1"]["sources"], {"[S2]": "A second passage."})
         self.assertNotIn(self.results[0][0].text, prompt)
 
     def test_pipeline_with_example_and_source(self):
         retriever, llm, judge = Mock(), Mock(), Mock()
         retriever.search.return_value = self.results
         llm.generate.return_value = "Validation checks references. For example, [7] is invalid. [S1]"
-        judge.generate.return_value = "SUPPORTED"
+        judge.generate.return_value = (
+            '{"relevant":true,"faithful":true,"groups":{"C1":'
+            '{"supported":true,"quotes":{"[S1]":"Citation validation checks references."}}}}'
+        )
         pipeline = RAGPipeline(retriever=retriever, llm=llm, evidence_verifier=EvidenceVerifier(judge))
         result = pipeline.ask("What is citation validation?")
         self.assertEqual(result["citations"], [1])
@@ -70,7 +78,7 @@ class CitationMarkerTests(unittest.TestCase):
                 result = pipeline.ask("What is citation validation?")
                 self.assertTrue(result["abstained"])
                 self.assertEqual(result["abstention_reason"], reason)
-        verifier.verify.assert_not_called()
+        verifier.evaluate.assert_not_called()
 
 
 if __name__ == "__main__":

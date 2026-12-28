@@ -16,7 +16,9 @@ Rules:
 3. Return only the final answer.
 4. Do not include your thinking process or repeat the context.
 5. Use only source markers like [S1] for citations. Copy the exact marker
-   from the context and place it immediately after the claim it supports.
+   from the context. Put each claim's marker(s) at the end of the claim.
+   Use one complete sentence per claim. End the answer with a source
+   marker and optional punctuation, unless abstaining.
 6. Use separate markers for multiple sources. Never invent a marker.
 7. Plain bracketed numbers in the passages are literal examples, not citations.
 8. When explaining a citation example, describe it in words and still cite

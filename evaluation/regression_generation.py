@@ -75,6 +75,8 @@ def main():
                 "retrieval_confidence": result["retrieval_confidence"],
                 "confidence": result["confidence"],
                 "verification_status": result["verification_status"],
+                "verification_checks": result["verification_checks"],
+                "retrieved_sources": [chunk.id for chunk, _ in result["results"]],
                 "verification_error": result["verification_error"],
                 "abstention_reason": result["abstention_reason"],
                 "expected_abstention": question["should_abstain"],
@@ -92,6 +94,7 @@ def main():
             print("Retrieval confidence:", row["retrieval_confidence"])
             print("Composite confidence:", row["confidence"])
             print("Verification:", row["verification_status"])
+            print("Checks:", row["verification_checks"])
             print("Abstention reason:", row["abstention_reason"])
 
             if row["verification_error"]:
@@ -113,7 +116,7 @@ def main():
         results.append(row)
 
     output = Path(
-        "evaluation/results/generation_regression.json"
+        "evaluation/results/generation_regression_attribution.json"
     )
 
     output.parent.mkdir(
