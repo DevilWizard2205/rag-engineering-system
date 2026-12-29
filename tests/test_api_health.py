@@ -1,15 +1,21 @@
+from contextlib import nullcontext
+
 import pytest
 
 from fastapi.testclient import TestClient
 
 from app.api.main import create_app
+from app.services.runtime import RAGRuntime
 from app.core.config import Settings
 
 
 @pytest.fixture
 def client():
     settings = Settings(_env_file=None, service_name="rag-engineering-system")
-    app = create_app(settings=settings)
+    app = create_app(
+        settings=settings,
+        runtime_factory=lambda _: nullcontext(RAGRuntime(reason="empty_index")),
+    )
 
     with TestClient(app) as test_client:
         yield test_client

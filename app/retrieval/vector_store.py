@@ -14,9 +14,19 @@ class ChromaVectorStore:
             path=persist_directory
         )
 
-        self.collection = self.client.get_or_create_collection(
-            name=collection_name
-        )
+        try:
+            self.collection = self.client.get_or_create_collection(
+                name=collection_name
+            )
+        except Exception:
+            self.close()
+            raise
+
+    def close(self) -> None:
+        # Older Chroma clients do not expose close().
+        close = getattr(self.client, "close", None)
+        if close is not None:
+            close()
 
     def add_chunks(
         self,

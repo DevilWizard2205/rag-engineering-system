@@ -91,7 +91,7 @@ print(result["verification_checks"], result["abstention_reason"])
 
 ## Local API
 
-Start the server from the repository root. The health endpoint runs without a model download or an NVIDIA key.
+Start a single local worker from the repository root.
 
 ```powershell
 python -m uvicorn app.api.main:app --reload
@@ -100,15 +100,24 @@ python -m uvicorn app.api.main:app --reload
 Open [Swagger UI](http://127.0.0.1:8000/docs) or run these checks in a second terminal with the virtual environment active.
 
 ```powershell
-Invoke-RestMethod http://127.0.0.1:8000/health
-python -m pytest -q tests/test_api_health.py tests/test_settings.py
+curl.exe -i http://127.0.0.1:8000/health
+curl.exe -i http://127.0.0.1:8000/ready
+python -m pytest -q tests/test_api_health.py tests/test_settings.py tests/test_api_runtime.py
 ```
 
-`GET /health` reports API liveness. It does not check the index or call Nemotron. The API currently exposes health and documentation only.
+| Route | Result | Meaning |
+| --- | --- | --- |
+| `GET /health` | 200 | FastAPI can respond. |
+| `GET /ready` | 200 | The local query pipeline initialized. |
+| `GET /ready` | 503, `missing_api_key` | Set `NVIDIA_API_KEY` in the environment or the root `.env`. |
+| `GET /ready` | 503, `empty_index` | The API collection has no chunks. This is expected on a fresh installation with a key. |
+| `GET /ready` | 503, `initialization_failed` | Check the startup log for the error type. Verify storage permissions and local model availability. |
 
-The API reads [settings](app/core/config.py) at startup. Process environment variables override the root `.env` file. See [.env.example](.env.example) for optional settings. Keep an existing `.env` and restart the server after editing it. For example, set `RAG_SERVICE_NAME` to change the service name returned by the health check.
+The [runtime](app/services/runtime.py) initializes once per worker at startup and releases its clients on shutdown. With a key and a populated API collection, startup loads the embedding and reranking models and may download weights. Probes report local startup state without querying NVIDIA. A ready response does not verify that NVIDIA accepts the key. Restart after changing settings or indexing data externally. The API currently exposes probes and documentation. Question and upload routes are planned.
 
-The API reserves `data/api_chroma/` for its own index. It rejects paths inside the seed index at `data/chroma/`. Model and upload settings are validated for future routes. The CLI and evaluation scripts retain their existing defaults.
+The API reads [settings](app/core/config.py) at startup. Process environment variables override the root `.env` file. See [.env.example](.env.example) for optional settings. Keep an existing `.env`. For example, set `RAG_SERVICE_NAME` to change the service name returned by the health check.
+
+The API uses `data/api_chroma/` and collection `rag_api_chunks` by default. It rejects paths inside the seed index at `data/chroma/`. The sample indexing command fills only the benchmark collection. The CLI and evaluation scripts retain their existing defaults.
 
 ## How it works
 

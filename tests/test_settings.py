@@ -1,12 +1,14 @@
 """Offline API settings tests. No database or inference clients are created."""
 
 import os
+from contextlib import nullcontext
 
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from app.api.main import create_app
+from app.services.runtime import RAGRuntime
 from app.core.config import PROJECT_ROOT, SEED_INDEX, Settings
 
 
@@ -118,7 +120,11 @@ def test_paths_are_project_relative_and_do_not_create_directories(tmp_path, monk
 def test_health_uses_the_app_settings_without_exposing_secrets(monkeypatch):
     monkeypatch.setenv("RAG_SERVICE_NAME", "test-api")
     monkeypatch.setenv("NVIDIA_API_KEY", "private-test-value")
-    app = create_app(settings=Settings(_env_file=None))
+    settings = Settings(_env_file=None)
+    app = create_app(
+        settings=settings,
+        runtime_factory=lambda _: nullcontext(RAGRuntime(reason="empty_index")),
+    )
     monkeypatch.setenv("RAG_SERVICE_NAME", "changed-after-startup")
     with TestClient(app) as client:
         response = client.get("/health")

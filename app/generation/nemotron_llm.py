@@ -13,10 +13,13 @@ class NemotronLLM(LLM):
         model_name: str = "nvidia/nemotron-3.5-lightning-30b-a3b",
         temperature: float = 0.2,
         max_tokens: int = 2048,
+        *,
+        api_key: str | None = None,
     ):
-        load_dotenv()
-
-        api_key = os.getenv("NVIDIA_API_KEY")
+        # Existing scripts can still get the key from their environment.
+        if api_key is None:
+            load_dotenv()
+            api_key = os.getenv("NVIDIA_API_KEY")
 
         if not api_key:
             raise ValueError(
@@ -31,6 +34,9 @@ class NemotronLLM(LLM):
         self.model_name = model_name
         self.temperature = temperature
         self.max_tokens = max_tokens
+
+    def close(self) -> None:
+        self.client.close()
 
     def generate(self, prompt: str) -> str:
         response = self.client.chat.completions.create(
