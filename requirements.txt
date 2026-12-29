@@ -15,3 +15,10 @@ openai==3.23.0
 
 # Offline tests with subtest support
 pytest>=9,<10
+
+# REST API and configuration
+fastapi==0.170.3
+uvicorn==0.54.0
+python-multipart==0.0.37
+pydantic-settings==2.15.0
+httpx==0.28.1
