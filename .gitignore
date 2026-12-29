@@ -6,5 +6,6 @@ __pycache__/
 .vscode/
 data/raw/*.pdf
 data/chroma/
+data/api_chroma/
 # Generated evaluation artifacts
 evaluation/results/

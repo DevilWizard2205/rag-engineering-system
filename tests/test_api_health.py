@@ -3,11 +3,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.api.main import create_app
+from app.core.config import Settings
 
 
 @pytest.fixture
 def client():
-    app = create_app()
+    settings = Settings(_env_file=None, service_name="rag-engineering-system")
+    app = create_app(settings=settings)
 
     with TestClient(app) as test_client:
         yield test_client

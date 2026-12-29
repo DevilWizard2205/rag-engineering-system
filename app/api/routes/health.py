@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 
 from app.api.schemas.common import HealthResponse
 
@@ -17,8 +17,8 @@ router = APIRouter(
         "is running and responding."
     ),
 )
-def health_check() -> HealthResponse:
+def health_check(request: Request) -> HealthResponse:
     return HealthResponse(
         status="healthy",
-        service="rag-engineering-system",
+        service=request.app.state.settings.service_name,
     )
