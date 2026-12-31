@@ -34,7 +34,7 @@ def health_check(request: Request) -> HealthResponse:
     response_model=ReadyResponse,
     response_description="The local query pipeline initialized.",
     summary="Check local query readiness",
-    description="Reports startup state without calling the generation provider.",
+    description="Reports local readiness without calling the generation provider.",
     responses={
         503: {
             "model": NotReadyResponse,

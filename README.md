@@ -102,7 +102,7 @@ Open [Swagger UI](http://127.0.0.1:8000/docs) or run these checks in a second te
 ```powershell
 curl.exe -i http://127.0.0.1:8000/health
 curl.exe -i http://127.0.0.1:8000/ready
-python -m pytest -q tests/test_api_health.py tests/test_settings.py tests/test_api_runtime.py tests/test_api_ask.py
+python -m pytest -q tests/test_api_health.py tests/test_settings.py tests/test_api_runtime.py tests/test_api_ask.py tests/test_api_ingest.py
 ```
 
 | Route | Result | Meaning |
@@ -113,11 +113,32 @@ python -m pytest -q tests/test_api_health.py tests/test_settings.py tests/test_a
 | `GET /ready` | 503, `empty_index` | The API collection has no chunks. This is expected on a fresh installation with a key. |
 | `GET /ready` | 503, `initialization_failed` | Check the startup log for the error type. Verify storage permissions and local model availability. |
 
-The [runtime](app/services/runtime.py) initializes once per worker at startup and releases its clients on shutdown. With a key and a populated API collection, startup loads the embedding and reranking models and may download weights. Probes report local startup state without querying NVIDIA. A ready response does not verify that NVIDIA accepts the key. Restart after changing settings or indexing data externally.
+The [runtime](app/services/runtime.py) initializes at startup or on the first successful upload with a key. The first model load may download weights. The process reuses the query pipeline across requests and releases its clients on shutdown. Probes report local state without querying NVIDIA. A ready response does not verify that NVIDIA accepts the key. Restart after changing settings or indexing data externally.
 
 The API reads [settings](app/core/config.py) at startup. Process environment variables override the root `.env` file. See [.env.example](.env.example) for optional settings. Keep an existing `.env`. For example, set `RAG_SERVICE_NAME` to change the service name returned by the health check.
 
 The API uses `data/api_chroma/` and collection `rag_api_chunks` by default. It rejects paths inside the seed index at `data/chroma/`. The sample indexing command fills only the benchmark collection. The CLI and evaluation scripts retain their existing defaults.
+
+### Index a document
+
+Use **POST /v1/ingest** in [Swagger UI](http://127.0.0.1:8000/docs). Select **Try it out**, choose a file and click **Execute**. For the hybrid retrieval example below, upload the retrieval guide from the sample corpus. The following PowerShell commands do the same thing.
+
+```powershell
+curl.exe -i -F "file=@data/raw/seed/retrieval.md" http://127.0.0.1:8000/v1/ingest
+curl.exe -i http://127.0.0.1:8000/ready
+```
+
+| HTTP status | Meaning |
+| --- | --- |
+| 201 | Indexed a new document. The response includes its ID, chunk count, local readiness and trace ID. |
+| 200 | Already indexed. Identical bytes and file extension count as one document even after renaming. Changing the content creates a separate document. |
+| 413 | Exceeded the file limit (10 MiB by default), 1,024,000 extracted characters or 2,048 chunks. |
+| 415 / 422 | Unsupported extension, invalid upload or no searchable text. |
+| 500 / 503 | Indexing failed or the runtime is unavailable. Check the local server log and readiness response. |
+
+Send one multipart field named `file`. Use UTF-8 text, Markdown, HTML or a PDF with extractable text (extensions `.txt`, `.md`, `.html`, `.pdf`). The API persists chunk text, filename, metadata and embeddings locally. It discards the temporary file after extraction. Indexing makes no NVIDIA generation calls. A configured key enables queries immediately after indexing. Without a key, indexing still works and readiness reports `missing_api_key` until you set the key and restart.
+
+Use one local worker and trusted documents. The write lock and BM25 refresh are process-local. File checks run after multipart parsing. This unauthenticated development API has no network-level upload limit or sandbox for untrusted files.
 
 ### Ask a question
 
@@ -209,4 +230,4 @@ python -m evaluation.compare_repair --run
 
 ## Roadmap
 
-Planned work includes document upload and management endpoints, Docker packaging, a browser interface for inspecting sources, and evaluation on independently labeled documents.
+Planned work includes document listing and removal, Docker packaging, a browser interface for inspecting sources, and evaluation on independently labeled documents.

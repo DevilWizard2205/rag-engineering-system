@@ -1,3 +1,5 @@
+from threading import Lock
+
 from app.indexing.chunk_store import IndexedChunkStore
 from app.retrieval.bm25 import BM25Retriever
 from app.retrieval.rrf import ReciprocalRankFusion
@@ -16,6 +18,7 @@ class HybridRetriever:
             "cross-encoder/ms-marco-MiniLM-L-6-v2"
         ),
     ):
+        self._index_lock = Lock()
         self.vector_store = vector_store
         self.embedding_model = embedding_model
 
@@ -37,12 +40,28 @@ class HybridRetriever:
             model_name=reranker_model
         )
 
+    def add_chunks(self, chunks):
+        """Keep live lexical candidates in sync with a successful dense write."""
+        from app.indexing.indexer import Indexer
+
+        with self._index_lock:
+            combined = self.chunks + chunks
+            updated_bm25 = BM25Retriever(combined)
+            Indexer(self.embedding_model, self.vector_store).index_chunks(chunks)
+            self.chunks = combined
+            self.bm25 = updated_bm25
+
     def search(
         self,
         query: str,
         retrieval_top_k: int = 10,
         final_top_k: int = 5,
     ):
+        # Release the lock before the remote generation and verification steps.
+        with self._index_lock:
+            return self._search(query, retrieval_top_k, final_top_k)
+
+    def _search(self, query, retrieval_top_k, final_top_k):
         # -------------------------
         # BM25 retrieval
         # -------------------------

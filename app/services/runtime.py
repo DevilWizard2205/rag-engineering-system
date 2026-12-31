@@ -9,6 +9,7 @@ from typing import Literal
 from app.core.config import Settings
 from app.generation.evidence_verifier import EvidenceVerifier
 from app.generation.pipeline import RAGPipeline
+from app.ingestion.chunking.chunk import Chunk
 
 
 logger = logging.getLogger(__name__)
@@ -39,13 +40,14 @@ def _open_store(settings: Settings):
     )
 
 
-def _load_retriever(settings: Settings, store):
+def _load_retriever(settings: Settings, store, *, chunks=None):
     # Delay importing the ML stack until the index contains data.
     from app.retrieval.embeddings import EmbeddingModel
     from app.retrieval.hybrid import HybridRetriever
 
     return HybridRetriever(
         vector_store=store,
+        chunks=chunks,
         embedding_model=EmbeddingModel(model_name=settings.embedding_model),
         rrf_k=settings.rrf_k,
         reranker_model=settings.reranker_model,
@@ -62,7 +64,10 @@ def _initialize(settings: Settings, resources: ExitStack) -> RAGRuntime:
     if store.collection.count() == 0:
         return RAGRuntime(reason="empty_index")
 
-    retriever = _load_retriever(settings, store)
+    return _build_runtime(settings, _load_retriever(settings, store), resources)
+
+
+def _build_runtime(settings: Settings, retriever, resources: ExitStack) -> RAGRuntime:
     from app.generation.nemotron_llm import NemotronLLM
 
     llm = NemotronLLM(
@@ -82,6 +87,58 @@ def _initialize(settings: Settings, resources: ExitStack) -> RAGRuntime:
         citation_repair=settings.citation_repair,
     )
     return RAGRuntime(pipeline=pipeline)
+
+
+def _already_indexed(store, chunks: list[Chunk]) -> bool:
+    ids = store.collection.get(
+        where={"document_id": chunks[0].metadata["document_id"]}, include=[]
+    )["ids"]
+    if ids and set(ids) != {chunk.id for chunk in chunks}:
+        raise RuntimeError("Incomplete document in index")
+    return bool(ids)
+
+
+def index_document(
+    settings: Settings, current: RAGRuntime, resources: ExitStack, chunks: list[Chunk]
+) -> tuple[RAGRuntime, bool]:
+    """Called under the app's upload lock. Return the runtime and whether we wrote."""
+    if current.pipeline is not None:
+        retriever = current.pipeline.retriever
+        if _already_indexed(retriever.vector_store, chunks):
+            return current, False
+        retriever.add_chunks(chunks)
+        return current, True
+
+    if current.reason not in {"missing_api_key", "empty_index"}:
+        raise RuntimeError("Storage unavailable")
+
+    from app.indexing.indexer import Indexer
+
+    with ExitStack() as pending:
+        store = _open_store(settings)
+        pending.callback(store.close)
+        duplicate = _already_indexed(store, chunks)
+        if settings.nvidia_api_key is None:
+            # Allow local indexing without a provider key or a reranker.
+            if not duplicate:
+                from app.retrieval.embeddings import EmbeddingModel
+
+                model = EmbeddingModel(model_name=settings.embedding_model)
+                Indexer(model, store).index_chunks(chunks)
+            return current, not duplicate
+
+        # Prepare the pipeline before the first write. On failure, release both
+        # clients and leave the old readiness state in place for a retry.
+        from app.indexing.chunk_store import IndexedChunkStore
+
+        existing = IndexedChunkStore(store).load_chunks()
+        combined = existing if duplicate else existing + chunks
+        retriever = _load_retriever(settings, store, chunks=combined)
+        updated = _build_runtime(settings, retriever, pending)
+        if not duplicate:
+            Indexer(retriever.embedding_model, store).index_chunks(chunks)
+        resources.callback(pending.pop_all().close)
+        return updated, not duplicate
 
 
 @contextmanager
