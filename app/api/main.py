@@ -1,8 +1,12 @@
 from contextlib import asynccontextmanager
+from uuid import uuid4
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.concurrency import contextmanager_in_threadpool
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
+from app.api.routes.ask import router as ask_router
 from app.api.routes.health import router as health_router
 from app.core.config import Settings
 from app.services.runtime import RAGRuntime, RuntimeFactory, open_runtime
@@ -41,7 +45,21 @@ def create_app(
 
     app.state.settings = settings if settings is not None else Settings()
     app.state.runtime = inactive
+
+    @app.middleware("http")
+    async def trace_request(request: Request, call_next):
+        request.state.trace_id = uuid4()
+        response = await call_next(request)
+        response.headers["X-Trace-ID"] = str(request.state.trace_id)
+        return response
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(request: Request, exc: RequestValidationError):
+        # FastAPI's default validation report may echo input and extra fields.
+        return JSONResponse(status_code=422, content={"detail": "invalid_request"})
+
     app.include_router(health_router)
+    app.include_router(ask_router)
 
     return app
 

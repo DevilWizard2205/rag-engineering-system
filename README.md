@@ -102,7 +102,7 @@ Open [Swagger UI](http://127.0.0.1:8000/docs) or run these checks in a second te
 ```powershell
 curl.exe -i http://127.0.0.1:8000/health
 curl.exe -i http://127.0.0.1:8000/ready
-python -m pytest -q tests/test_api_health.py tests/test_settings.py tests/test_api_runtime.py
+python -m pytest -q tests/test_api_health.py tests/test_settings.py tests/test_api_runtime.py tests/test_api_ask.py
 ```
 
 | Route | Result | Meaning |
@@ -113,11 +113,38 @@ python -m pytest -q tests/test_api_health.py tests/test_settings.py tests/test_a
 | `GET /ready` | 503, `empty_index` | The API collection has no chunks. This is expected on a fresh installation with a key. |
 | `GET /ready` | 503, `initialization_failed` | Check the startup log for the error type. Verify storage permissions and local model availability. |
 
-The [runtime](app/services/runtime.py) initializes once per worker at startup and releases its clients on shutdown. With a key and a populated API collection, startup loads the embedding and reranking models and may download weights. Probes report local startup state without querying NVIDIA. A ready response does not verify that NVIDIA accepts the key. Restart after changing settings or indexing data externally. The API currently exposes probes and documentation. Question and upload routes are planned.
+The [runtime](app/services/runtime.py) initializes once per worker at startup and releases its clients on shutdown. With a key and a populated API collection, startup loads the embedding and reranking models and may download weights. Probes report local startup state without querying NVIDIA. A ready response does not verify that NVIDIA accepts the key. Restart after changing settings or indexing data externally.
 
 The API reads [settings](app/core/config.py) at startup. Process environment variables override the root `.env` file. See [.env.example](.env.example) for optional settings. Keep an existing `.env`. For example, set `RAG_SERVICE_NAME` to change the service name returned by the health check.
 
 The API uses `data/api_chroma/` and collection `rag_api_chunks` by default. It rejects paths inside the seed index at `data/chroma/`. The sample indexing command fills only the benchmark collection. The CLI and evaluation scripts retain their existing defaults.
+
+### Ask a question
+
+Open `POST /v1/ask` in [Swagger UI](http://127.0.0.1:8000/docs) and choose **Try it out**. The only input is `query`, a string of 1 to 2,000 characters after trimming outer whitespace. The server controls retrieval and verification settings. A ready pipeline can send the question and matching passages to NVIDIA.
+
+```json
+{"query": "What is hybrid retrieval?"}
+```
+
+For a PowerShell test that also displays error responses, start Uvicorn in one terminal and run the following in another.
+
+```powershell
+'{"query":"What is hybrid retrieval?"}' | curl.exe -i -H "Content-Type: application/json" --data-binary "@-" http://127.0.0.1:8000/v1/ask
+```
+
+| HTTP status | Meaning |
+| --- | --- |
+| 200 | Read `abstained` to distinguish a cited answer from a decision to withhold it. |
+| 422 | Check for an empty or oversized question, non-string input, malformed JSON or extra fields. |
+| 503 | Check `/ready`. With the key configured and an empty API index, expect `{"detail":"empty_index"}`. |
+| 500 / 502 / 504 | Internal failure, generation or verification failure, or timeout. Treat these as technical errors. |
+
+An empty API index is expected before ingestion. A whitespace-only query still returns 422. Neither case calls NVIDIA. This local development server has no authentication. Keep it bound to loopback.
+
+For an answer, each entry in `citations` maps the original marker number to its chunk ID and reranker score. For example, `[S3]` keeps number 3 even if it is the only citation. An abstention has a reason, an empty citation list, and null values for `answer` and `confidence`. Retrieval confidence remains available. The response omits raw drafts, the prompt, the context and chunk metadata. The scores are heuristics.
+
+The server issues an `X-Trace-ID` response header. A 200 body includes the same `trace_id`, pipeline time in `latency_ms`, and the verification outcome. The [offline tests](tests/test_api_ask.py) exercise both decisions without external calls.
 
 ## How it works
 
@@ -182,4 +209,4 @@ python -m evaluation.compare_repair --run
 
 ## Roadmap
 
-Planned work includes FastAPI question and document endpoints, request tracing, Docker packaging, a browser interface for inspecting sources, and evaluation on independently labeled documents.
+Planned work includes document upload and management endpoints, Docker packaging, a browser interface for inspecting sources, and evaluation on independently labeled documents.
