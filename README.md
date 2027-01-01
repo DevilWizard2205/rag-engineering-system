@@ -2,7 +2,7 @@
 
 A Python pipeline that searches documents, answers questions with numbered citations, and can withhold an answer when the evidence is insufficient. It combines local hybrid search with NVIDIA Nemotron and includes tools to inspect where retrieval, citation selection, or verification failed.
 
-[Quick start](#quick-start) · [How it works](#how-it-works) · [Evaluation](#evaluation) · [Detailed results](evaluation/RESULTS.md)
+[Quick start](#quick-start) · [Docker](docs/docker.md) · [How it works](#how-it-works) · [Evaluation](#evaluation) · [Detailed results](evaluation/RESULTS.md)
 
 ## Example
 
@@ -90,6 +90,8 @@ print(result["verification_checks"], result["abstention_reason"])
 ```
 
 ## Local API
+
+For a containerized setup, follow the [Docker guide](docs/docker.md). It covers a CPU-only build, isolated persistence checks, local startup and optional image publishing. The container has its own empty index on first use.
 
 Start a single local worker from the repository root.
 
@@ -242,10 +244,10 @@ Agreement measures the decision to answer or abstain. Overall factual accuracy w
 
 ### Run checks
 
-This focused offline suite uses test doubles and requires no model downloads or API keys.
+The offline suite covers the API, settings, citation checks, repair and evaluation. It requires no model downloads or API keys. Some older `test_*.py` files run live demos on import, so use the explicit test runner below.
 
 ```powershell
-python -m pytest -q tests/test_citation_markers.py tests/test_evidence_verifier.py tests/test_attribution.py tests/test_verification_guard.py tests/test_holdout.py tests/test_citation_repair.py tests/test_compare_repair.py tests/test_repair_mapping.py
+python -m scripts.run_offline_tests
 ```
 
 For a live benchmark, configure the NVIDIA key and index the seed corpus first. Both commands below can make API calls. Completed cases are checkpointed under `evaluation/results/` and can be resumed with the same command.
@@ -257,4 +259,4 @@ python -m evaluation.compare_repair --run
 
 ## Roadmap
 
-Planned work includes Docker packaging, a browser interface for inspecting sources, and evaluation on independently labeled documents.
+Planned work includes API authentication and request limits, a browser interface for inspecting sources, and evaluation on independently labeled documents.

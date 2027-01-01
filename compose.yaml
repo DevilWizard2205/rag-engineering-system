@@ -1,0 +1,37 @@
+services:
+  api:
+    build:
+      context: .
+      target: api
+    image: rag-engineering-system:local
+    init: true
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TOKENIZERS_PARALLELISM: "false"
+      NVIDIA_API_KEY: "${NVIDIA_API_KEY:-}"
+      RAG_SERVICE_NAME: "${RAG_SERVICE_NAME:-rag-engineering-system}"
+      RAG_CHROMA_DIR: /var/lib/rag/chroma
+      RAG_CHROMA_COLLECTION: "${RAG_CHROMA_COLLECTION:-rag_api_chunks}"
+      RAG_MAX_UPLOAD_BYTES: "${RAG_MAX_UPLOAD_BYTES:-10485760}"
+      RAG_EMBEDDING_MODEL: "${RAG_EMBEDDING_MODEL:-all-MiniLM-L6-v2}"
+      RAG_RERANKER_MODEL: "${RAG_RERANKER_MODEL:-cross-encoder/ms-marco-MiniLM-L-6-v2}"
+      RAG_RRF_K: "${RAG_RRF_K:-60}"
+      RAG_RETRIEVAL_TOP_K: "${RAG_RETRIEVAL_TOP_K:-10}"
+      RAG_FINAL_TOP_K: "${RAG_FINAL_TOP_K:-5}"
+      RAG_NEMOTRON_MODEL: "${RAG_NEMOTRON_MODEL:-nvidia/nemotron-3.5-lightning-30b-a3b}"
+      RAG_TEMPERATURE: "${RAG_TEMPERATURE:-0.2}"
+      RAG_MAX_TOKENS: "${RAG_MAX_TOKENS:-2048}"
+      RAG_VERIFY_EVIDENCE: "${RAG_VERIFY_EVIDENCE:-true}"
+      RAG_CITATION_REPAIR: "${RAG_CITATION_REPAIR:-false}"
+      RAG_CONFIDENCE_THRESHOLD: "${RAG_CONFIDENCE_THRESHOLD:-0.5}"
+    volumes:
+      - index:/var/lib/rag
+      - models:/home/rag/.cache
+
+volumes:
+  index:
+  models:
