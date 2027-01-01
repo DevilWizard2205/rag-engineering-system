@@ -13,3 +13,4 @@
 !evaluation/holdout_v1.json
 !evaluation/golden_questions.json
 !scripts/run_offline_tests.py
+!scripts/check_citation_repair.py

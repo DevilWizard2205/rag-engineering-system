@@ -45,6 +45,7 @@ COPY .env.example ./
 COPY tests/ ./tests/
 COPY evaluation/ ./evaluation/
 COPY scripts/run_offline_tests.py ./scripts/
+COPY scripts/check_citation_repair.py ./scripts/
 USER 10001:10001
 CMD ["python", "-m", "scripts.run_offline_tests"]
 
