@@ -30,7 +30,7 @@ def _store(request: Request, file: UploadFile) -> IngestResponse:
         raise HTTPException(413, detail="file_too_large")
 
     chunks = prepare_chunks(file.filename or "", data)
-    with state.upload_lock:
+    with state.documents_lock:
         # Read the latest runtime here, even when two first uploads race.
         if state.runtime.reason in {"not_started", "initialization_failed"}:
             raise HTTPException(503, detail=state.runtime.reason)
@@ -47,6 +47,17 @@ def _store(request: Request, file: UploadFile) -> IngestResponse:
     )
 
 
+def _upload_example(status: str) -> dict:
+    example = {
+        "trace_id": "26e6f4bf-c2f2-4421-95e6-45baf6bf89c7",
+        "status": status,
+        "document_id": "doc_" + "a" * 64,
+        "chunk_count": 1,
+        "ready": True,
+    }
+    return {"application/json": {"example": example}}
+
+
 @router.post(
     "/ingest",
     summary="Index one local document",
@@ -57,7 +68,12 @@ def _store(request: Request, file: UploadFile) -> IngestResponse:
     status_code=201,
     response_description="Document indexed.",
     responses={
-        200: {"model": IngestResponse, "description": "Already indexed."},
+        200: {
+            "model": IngestResponse,
+            "description": "Already indexed.",
+            "content": _upload_example("duplicate"),
+        },
+        201: {"content": _upload_example("indexed")},
         413: {"model": ErrorResponse, "description": "File or extracted text too large."},
         415: {"model": ErrorResponse, "description": "Unsupported file extension."},
         422: {"model": ErrorResponse, "description": "Invalid upload or no usable text."},

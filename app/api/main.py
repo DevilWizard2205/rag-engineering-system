@@ -8,6 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.api.routes.ask import router as ask_router
+from app.api.routes.documents import router as documents_router
 from app.api.routes.health import router as health_router
 from app.api.routes.ingest import router as ingest_router
 from app.core.config import Settings
@@ -49,7 +50,7 @@ def create_app(
         openapi_url="/openapi.json",
     )
 
-    app.state.upload_lock = Lock()
+    app.state.documents_lock = Lock()
     app.state.settings = settings if settings is not None else Settings()
     app.state.runtime = inactive
 
@@ -68,6 +69,7 @@ def create_app(
     app.include_router(health_router)
     app.include_router(ask_router)
     app.include_router(ingest_router)
+    app.include_router(documents_router)
 
     return app
 

@@ -102,7 +102,7 @@ Open [Swagger UI](http://127.0.0.1:8000/docs) or run these checks in a second te
 ```powershell
 curl.exe -i http://127.0.0.1:8000/health
 curl.exe -i http://127.0.0.1:8000/ready
-python -m pytest -q tests/test_api_health.py tests/test_settings.py tests/test_api_runtime.py tests/test_api_ask.py tests/test_api_ingest.py
+python -m pytest -q tests/test_api_health.py tests/test_settings.py tests/test_api_runtime.py tests/test_api_ask.py tests/test_api_ingest.py tests/test_api_documents.py
 ```
 
 | Route | Result | Meaning |
@@ -139,6 +139,33 @@ curl.exe -i http://127.0.0.1:8000/ready
 Send one multipart field named `file`. Use UTF-8 text, Markdown, HTML or a PDF with extractable text (extensions `.txt`, `.md`, `.html`, `.pdf`). The API persists chunk text, filename, metadata and embeddings locally. It discards the temporary file after extraction. Indexing makes no NVIDIA generation calls. A configured key enables queries immediately after indexing. Without a key, indexing still works and readiness reports `missing_api_key` until you set the key and restart.
 
 Use one local worker and trusted documents. The write lock and BM25 refresh are process-local. File checks run after multipart parsing. This unauthenticated development API has no network-level upload limit or sandbox for untrusted files.
+
+### Manage indexed documents
+
+| Endpoint | What it does |
+| --- | --- |
+| `GET /v1/documents?offset=0&limit=50` | Lists each upload once, sorted by filename and then ID. The limit is 1–100 documents. |
+| `GET /v1/documents/{document_id}` | Shows the original filename, file type, chunk count, ordered chunk IDs and PDF page numbers where available. |
+| `DELETE /v1/documents/{document_id}` | Permanently removes the indexed copy of that document. Returns `deleted_chunks` and `ready`. The original file on your computer stays intact. |
+
+Use a `document_id` from ingestion or the document list. Two versions with the same filename can have different IDs. Match a citation's `chunk_id` against the detail response to locate the passage. Document management works without an NVIDIA key and never sends document text to a provider.
+
+```powershell
+$api = "http://127.0.0.1:8000/v1"
+$page = Invoke-RestMethod "$api/documents"
+$page.documents | Format-Table document_id, file_name, file_type, chunk_count
+```
+
+**Try deletion in an isolated index.** Start the following server in a fresh PowerShell terminal with the project environment active. The temporary index uses its own directory. Close that terminal after testing to discard the environment override.
+
+```powershell
+$env:RAG_CHROMA_DIR = Join-Path $env:TEMP ("rag-docs-" + [guid]::NewGuid())
+python -m uvicorn app.api.main:app --port 8001
+```
+
+In [the isolated Swagger UI](http://127.0.0.1:8001/docs), upload a disposable file, list documents, inspect its ID, and delete just that ID. Expect 200 on deletion and 404 on a repeat lookup or delete. Invalid IDs or pagination return 422. With a key configured, deleting the last file puts `/ready` and `/v1/ask` into `503 empty_index`. Uploading again restores local readiness. Without a key, readiness keeps reporting `missing_api_key`.
+
+The API serializes uploads and deletions in one process. It prepares BM25 for the remaining chunks before deleting the selected Chroma IDs. A query that already retrieved evidence can finish using it. If a live deletion cannot be confirmed, queries stop until restart. Inspect the local index after restarting. Listing scans chunk metadata before paging, which suits a small local collection. Keep the unauthenticated API on loopback.
 
 ### Ask a question
 
@@ -230,4 +257,4 @@ python -m evaluation.compare_repair --run
 
 ## Roadmap
 
-Planned work includes document listing and removal, Docker packaging, a browser interface for inspecting sources, and evaluation on independently labeled documents.
+Planned work includes Docker packaging, a browser interface for inspecting sources, and evaluation on independently labeled documents.

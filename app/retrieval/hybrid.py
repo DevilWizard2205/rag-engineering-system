@@ -2,6 +2,7 @@ from threading import Lock
 
 from app.indexing.chunk_store import IndexedChunkStore
 from app.retrieval.bm25 import BM25Retriever
+from app.retrieval.index_errors import EmptyIndex, IndexUnavailable
 from app.retrieval.rrf import ReciprocalRankFusion
 from app.retrieval.reranker import CrossEncoderReranker
 
@@ -19,6 +20,7 @@ class HybridRetriever:
         ),
     ):
         self._index_lock = Lock()
+        self._unavailable = False
         self.vector_store = vector_store
         self.embedding_model = embedding_model
 
@@ -45,11 +47,39 @@ class HybridRetriever:
         from app.indexing.indexer import Indexer
 
         with self._index_lock:
+            if self._unavailable:
+                raise IndexUnavailable()
             combined = self.chunks + chunks
             updated_bm25 = BM25Retriever(combined)
             Indexer(self.embedding_model, self.vector_store).index_chunks(chunks)
             self.chunks = combined
             self.bm25 = updated_bm25
+
+    def delete_chunks(self, chunk_ids: list[str]) -> int:
+        """Publish a fresh BM25 index only after confirming the persistent delete."""
+        with self._index_lock:
+            if self._unavailable:
+                raise IndexUnavailable()
+            targets = set(chunk_ids)
+            remaining = [chunk for chunk in self.chunks if chunk.id not in targets]
+            if not targets or len(remaining) + len(targets) != len(self.chunks):
+                self._unavailable = True
+                raise IndexUnavailable()
+
+            # BM25Okapi cannot initialize an empty corpus. Build before mutating
+            # Chroma so a tokenizer failure leaves both indexes intact.
+            replacement = BM25Retriever(remaining) if remaining else None
+            try:
+                self.vector_store.delete_chunks(chunk_ids)
+            except Exception as exc:
+                # The write may have committed before we lost its acknowledgement.
+                # Block even queries that captured a reference to this retriever.
+                self._unavailable = True
+                raise IndexUnavailable() from exc
+
+            self.chunks = remaining
+            self.bm25 = replacement
+            return len(remaining)
 
     def search(
         self,
@@ -59,6 +89,10 @@ class HybridRetriever:
     ):
         # Release the lock before the remote generation and verification steps.
         with self._index_lock:
+            if self._unavailable:
+                raise IndexUnavailable()
+            if self.bm25 is None:
+                raise EmptyIndex()
             return self._search(query, retrieval_top_k, final_top_k)
 
     def _search(self, query, retrieval_top_k, final_top_k):

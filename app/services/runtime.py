@@ -2,7 +2,7 @@
 
 import logging
 from collections.abc import Callable, Iterator
-from contextlib import AbstractContextManager, ExitStack, contextmanager
+from contextlib import AbstractContextManager, ExitStack, closing, contextmanager
 from dataclasses import dataclass
 from typing import Literal
 
@@ -22,10 +22,18 @@ UnavailableReason = Literal[
 class RAGRuntime:
     pipeline: RAGPipeline | None = None
     reason: UnavailableReason | None = None
+    # After the last delete, reuse the clients and models owned by this lifespan.
+    idle_pipeline: RAGPipeline | None = None
 
     def __post_init__(self):
         if (self.pipeline is None) == (self.reason is None):
             raise ValueError("Supply either a pipeline or an unavailable reason")
+        if self.idle_pipeline is not None and self.reason != "empty_index":
+            raise ValueError("Only an empty index can retain an idle pipeline")
+
+    @property
+    def loaded_pipeline(self) -> RAGPipeline | None:
+        return self.pipeline if self.pipeline is not None else self.idle_pipeline
 
 
 RuntimeFactory = Callable[[Settings], AbstractContextManager[RAGRuntime]]
@@ -38,6 +46,19 @@ def _open_store(settings: Settings):
         collection_name=settings.chroma_collection,
         persist_directory=str(settings.chroma_dir),
     )
+
+
+@contextmanager
+def document_store(settings: Settings, current: RAGRuntime):
+    """Borrow a live store or briefly open local storage without loading models."""
+    pipeline = current.loaded_pipeline
+    if pipeline is not None:
+        yield pipeline.retriever.vector_store
+    elif current.reason in {"missing_api_key", "empty_index"}:
+        with closing(_open_store(settings)) as store:
+            yield store
+    else:
+        raise RuntimeError("Storage unavailable")
 
 
 def _load_retriever(settings: Settings, store, *, chunks=None):
@@ -101,12 +122,15 @@ def _already_indexed(store, chunks: list[Chunk]) -> bool:
 def index_document(
     settings: Settings, current: RAGRuntime, resources: ExitStack, chunks: list[Chunk]
 ) -> tuple[RAGRuntime, bool]:
-    """Called under the app's upload lock. Return the runtime and whether we wrote."""
-    if current.pipeline is not None:
-        retriever = current.pipeline.retriever
+    """Caller holds the document lock. Return the runtime and whether we wrote."""
+    pipeline = current.loaded_pipeline
+    if pipeline is not None:
+        retriever = pipeline.retriever
         if _already_indexed(retriever.vector_store, chunks):
             return current, False
         retriever.add_chunks(chunks)
+        if current.pipeline is None:
+            return RAGRuntime(pipeline=pipeline), True
         return current, True
 
     if current.reason not in {"missing_api_key", "empty_index"}:

@@ -46,6 +46,14 @@ class ChromaVectorStore:
             metadatas=[chunk.metadata for chunk in chunks],
         )
 
+    def delete_chunks(self, chunk_ids: list[str]) -> None:
+        """Delete only the explicitly selected IDs and verify the write."""
+        if not chunk_ids:
+            raise ValueError("Cannot delete an empty selection")
+        self.collection.delete(ids=chunk_ids)
+        if self.collection.get(ids=chunk_ids, include=[])["ids"]:
+            raise RuntimeError("Deletion was incomplete")
+
     def search(
         self,
         query_embedding: list[float],

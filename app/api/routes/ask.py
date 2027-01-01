@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 
 from app.api.dependencies import get_pipeline, get_runtime
 from app.api.schemas.ask import AskRequest, AskResponse, Citation, ErrorResponse
+from app.retrieval.index_errors import IndexUnavailable
 from app.services.runtime import RAGRuntime
 
 
@@ -123,6 +124,9 @@ def ask(
     start = perf_counter()
     try:
         result = pipeline.ask(body.query)
+    except IndexUnavailable as exc:
+        # A queued query can acquire the retrieval lock after the last delete.
+        raise HTTPException(503, detail=exc.reason) from None
     except Exception as exc:
         logger.error("Query failed trace_id=%s type=%s", trace_id, type(exc).__name__)
         raise _pipeline_error(exc) from None
