@@ -1,0 +1,16 @@
+# Allowlist the build inputs. Excludes .env, data, results, .git and .venv.
+**
+!Dockerfile
+!requirements.txt
+!requirements/runtime.txt
+!requirements/linux-cpu.txt
+!app/**/*.py
+!.env.example
+!tests/*.py
+!evaluation/__init__.py
+!evaluation/compare_repair.py
+!evaluation/holdout.py
+!evaluation/holdout_v1.json
+!evaluation/golden_questions.json
+!scripts/run_offline_tests.py
+!scripts/check_citation_repair.py

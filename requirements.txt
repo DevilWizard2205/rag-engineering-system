@@ -1,24 +1,5 @@
-# Direct dependencies for Python 3.12. This is not a lockfile.
-beautifulsoup4>=4.12,<5
-Markdown>=3.6,<4
-pydantic>=2,<3
-pypdf>=6,<7
-python-dotenv>=1,<2
-
-# Local search and reranking
-chromadb>=1,<2
-rank-bm25>=0.2.2,<1
-sentence-transformers==6.1.0
-
-# OpenAI-compatible client for the NVIDIA endpoint
-openai==3.23.0
+# Python 3.12 development environment with the API and offline tests.
+-r requirements/runtime.txt
 
 # Offline tests with subtest support
 pytest>=9,<10
-
-# REST API and configuration
-fastapi==0.170.3
-uvicorn==0.54.0
-python-multipart==0.0.37
-pydantic-settings==2.15.0
-httpx==0.28.1
