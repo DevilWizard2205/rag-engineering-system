@@ -80,3 +80,32 @@ After completion, edit only the three `grades` fields for each returned answer i
 | `citations_supported` | Do the attached markers support each claim at its point of use, with no unsupported or misplaced citations? |
 
 The report counts passes and graded answers separately for each dimension. Unreviewed answers stay ungraded. Decision agreement covers all 50 answer-or-abstain choices. False abstentions use the 30 answerable cases and missed abstentions use the 20 expected abstentions. Live latency covers the full pipeline call, including verification when used, with the same percentile convention. Automated verification alone cannot establish answer correctness.
+
+## Replay a second verifier
+
+This experiment asks a narrow question. Given exactly the same released answers and source markers, which responses would an additional verifier withhold? The serving pipeline and the original benchmark stay unchanged. Previously withheld drafts are absent from the checkpoint, so this experiment cannot recover a false abstention.
+
+Start with a completed local `evaluation/results/orlo_v1/run.json`. This command validates the original run, checks for saved progress and lists the number of pending judgments. It makes no model calls, loads no weights and writes nothing.
+
+```powershell
+python -m evaluation.day8.replay
+```
+
+The offline diagnostics highlight two different situations. An answer with a missing reference needs checking for invented details. An abstention with all expected passages present warrants a look at generation and verification. Passage IDs alone cannot establish either failure.
+
+### Optional NVIDIA replay
+
+Only the first command below contacts NVIDIA. It uses the original generation settings and sends the question, saved answer and cited passages with their original marker numbers. References, expected decisions, uncited text, IDs and review grades stay local. Budget one additional judge call per pending answer plus any retries. It skips retrieval, drafting and the original abstentions.
+
+```powershell
+python -m evaluation.day8.replay --run
+python -m evaluation.day8.replay --report
+```
+
+The [second verifier](../evaluation/day8/second_pass.py) requires enough evidence to determine the requested facts, a complete response, internal consistency, factual support and correctly attributed citations. It treats a conditional rule differently from evidence that a specific event occurred. The existing local checks verify the returned quotations. Any failed check withholds that response for this comparison only.
+
+Run one process at a time. Completed judgments are saved atomically in `evaluation/results/orlo_verifier_v1/replay.json`. It contains checks, timings and experiment metadata. The original checkpoint and review remain read-only. A provider failure or malformed verdict leaves the item pending. Repeat `--run` to continue. A changed run, judge implementation or model configuration invalidates saved progress. Archive the old replay directory before starting a different experiment.
+
+The offline report compares decisions over the full original set and lists both prevented misses and new false abstentions by ID. Each gain or loss changes agreement by two percentage points on 50 questions. A decision gain can still remove useful answers, including a reply that correctly explains missing information. If the matching review exists, the report splits its grades between withheld and retained answers. Null grades stay ungraded. Timing percentiles cover the extra judge step on completed answers only.
+
+The same model provides the second opinion. Its verdicts may vary, and these cases informed the experiment. Compare reviewed failures removed against reviewed correct answers lost, then repeat on fresh data before considering a production change.

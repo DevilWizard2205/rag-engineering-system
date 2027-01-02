@@ -22,6 +22,7 @@ MODULES = (
     "verification_guard",
     "holdout",
     "day8",
+    "day8_replay",
     "citation_repair",
     "compare_repair",
     "repair_mapping",

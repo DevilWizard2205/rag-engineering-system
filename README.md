@@ -275,6 +275,8 @@ Rescore the [saved rankings](evaluation/day8/baseline.json) without downloading 
 python -m evaluation.day8 --baseline
 ```
 
+After a live run, use [the optional verifier replay](docs/orlo.md#replay-a-second-verifier) to check how many previously accepted answers a stricter review would withhold. The default replay command only validates local files.
+
 ### Run checks
 
 The offline suite covers the API, settings, citation checks, repair and evaluation. It requires no model downloads or API keys. Some older `test_*.py` files run live demos on import, so use the explicit test runner below.
