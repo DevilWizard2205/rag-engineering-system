@@ -6,11 +6,11 @@ from unittest.mock import Mock
 
 import pytest
 from fastapi import Depends
-from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from app.api.dependencies import get_pipeline
 from app.api.main import create_app
+from tests.api_client import TEST_KEY, authorized_client
 from app.api.schemas.common import NotReadyResponse, ReadyResponse
 from app.core.config import Settings
 from app.generation import nemotron_llm
@@ -24,6 +24,7 @@ def settings(tmp_path, monkeypatch):
             monkeypatch.delenv(name)
     return Settings(
         _env_file=None,
+        api_key=TEST_KEY,
         nvidia_api_key="test-only-key",
         chroma_dir=tmp_path / "api",
         retrieval_top_k=12,
@@ -57,7 +58,7 @@ def test_startup_reuses_pipeline_and_releases_clients(settings, backend):
     add_probe(app)
     backend.store.assert_not_called()
     assert app.state.runtime.reason == "not_started"
-    with TestClient(app) as client:
+    with authorized_client(app) as client:
         for _ in range(3):
             ready = client.get("/ready")
             assert ready.status_code == 200
@@ -87,9 +88,9 @@ def test_startup_reuses_pipeline_and_releases_clients(settings, backend):
 
 
 def test_no_key_keeps_health_available(settings, backend):
-    app = create_app(Settings(_env_file=None))
+    app = create_app(Settings(_env_file=None, api_key=TEST_KEY))
     add_probe(app)
-    with TestClient(app) as client:
+    with authorized_client(app) as client:
         assert client.get("/health").status_code == 200
         response = client.get("/ready")
         assert response.status_code == 503
@@ -125,7 +126,7 @@ def test_not_ready_response_requires_failure_reason():
 
 def test_empty_index_skips_models_and_bm25(settings, backend):
     backend.store.return_value.collection.count.return_value = 0
-    with TestClient(create_app(settings)) as client:
+    with authorized_client(create_app(settings)) as client:
         assert client.get("/health").status_code == 200
         response = client.get("/ready")
         assert response.status_code == 503
@@ -142,7 +143,7 @@ def test_failed_startup_is_safe_and_releases_resources(
 ):
     monkeypatch.setattr(runtime, "RAGPipeline", backend.pipeline)
     getattr(backend, failed_stage).side_effect = RuntimeError("sensitive-detail")
-    with TestClient(create_app(settings)) as client:
+    with authorized_client(create_app(settings)) as client:
         assert client.get("/health").status_code == 200
         for _ in range(2):
             response = client.get("/ready")
@@ -174,7 +175,7 @@ def test_injected_runtime_is_scoped_to_each_lifespan(settings, backend):
 
     app = create_app(settings, runtime_factory=factory)
     for _ in range(2):
-        with TestClient(app) as client:
+        with authorized_client(app) as client:
             assert client.get("/ready").status_code == 200
     assert events == ["start", "stop", "start", "stop"]
     backend.store.assert_not_called()

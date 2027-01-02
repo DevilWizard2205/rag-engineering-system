@@ -15,6 +15,7 @@ MODULES = (
     "api_ask",
     "api_ingest",
     "api_documents",
+    "api_security",
     "citation_markers",
     "evidence_verifier",
     "attribution",

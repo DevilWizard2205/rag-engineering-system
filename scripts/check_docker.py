@@ -3,6 +3,7 @@
 import argparse
 import os
 from pathlib import Path
+import secrets
 import shutil
 import subprocess
 import sys
@@ -20,7 +21,10 @@ def check(preflight: bool) -> None:
 
     env = {key: value for key, value in os.environ.items()
            if not key.upper().startswith(("COMPOSE_", "RAG_", "NVIDIA_", "OPENAI_"))}
-    env.update(API_PORT="0", NVIDIA_API_KEY="", DOCKER_BUILDKIT="1")
+    env.update(
+        API_PORT="0", NVIDIA_API_KEY="", DOCKER_BUILDKIT="1",
+        RAG_API_KEY=secrets.token_urlsafe(32), RAG_RATE_LIMIT_PER_MINUTE="5",
+    )
     project = "ragcheck-" + uuid.uuid4().hex[:12]
     test_image = f"{project}:tests"
 

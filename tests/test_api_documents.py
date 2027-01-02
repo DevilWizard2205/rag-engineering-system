@@ -8,9 +8,9 @@ from unittest.mock import Mock
 from uuid import UUID
 
 import pytest
-from fastapi.testclient import TestClient
 
 from app.api.main import create_app
+from tests.api_client import TEST_KEY, authorized_client
 from app.core.config import Settings
 from app.generation import nemotron_llm
 from app.ingestion.document import Document
@@ -28,7 +28,9 @@ def settings(tmp_path, monkeypatch):
     for name in list(os.environ):
         if name.upper().startswith("RAG_") or name.upper() == "NVIDIA_API_KEY":
             monkeypatch.delenv(name)
-    return Settings(_env_file=None, chroma_dir=tmp_path / "api", nvidia_api_key="test-only")
+    return Settings(
+        _env_file=None, api_key=TEST_KEY, chroma_dir=tmp_path / "api", nvidia_api_key="test-only"
+    )
 
 
 @pytest.fixture
@@ -49,7 +51,7 @@ def models(monkeypatch):
 
 @pytest.fixture
 def client(settings, models):
-    with TestClient(create_app(settings)) as session:
+    with authorized_client(create_app(settings)) as session:
         yield session
 
 
@@ -163,7 +165,7 @@ def test_delete_one_version_preserves_other_and_refreshes_both_indexes(client, m
 
 def test_empty_and_reactivate_reuses_clients_after_multiple_cycles(settings, models):
     app = create_app(settings)
-    with TestClient(app) as client:
+    with authorized_client(app) as client:
         for _ in range(3):
             doc = upload(client)
             assert client.get("/ready").status_code == 200
@@ -186,23 +188,23 @@ def test_empty_and_reactivate_reuses_clients_after_multiple_cycles(settings, mod
 
 
 def test_delete_survives_restart_even_for_startup_pipeline(settings, models):
-    with TestClient(create_app(settings)) as client:
+    with authorized_client(create_app(settings)) as client:
         first = upload(client)
         second = upload(client, "other.txt", b"Another file.")
-    with TestClient(create_app(settings)) as client:
+    with authorized_client(create_app(settings)) as client:
         assert client.delete(f"{DOCS}/{first}").status_code == 200
-    with TestClient(create_app(settings)) as client:
+    with authorized_client(create_app(settings)) as client:
         records = traced(client.get(DOCS))["documents"]
         assert [doc["document_id"] for doc in records] == [second]
         assert not traced(client.delete(f"{DOCS}/{second}"))["ready"]
-    with TestClient(create_app(settings)) as client:
+    with authorized_client(create_app(settings)) as client:
         assert traced(client.get(DOCS))["documents"] == []
         assert client.get("/ready").json()["reason"] == "empty_index"
 
 
 def test_keyless_management_preserves_missing_key_reason(settings, models):
     no_key = settings.model_copy(update={"nvidia_api_key": None})
-    with TestClient(create_app(no_key)) as client:
+    with authorized_client(create_app(no_key)) as client:
         doc = upload(client)
         assert traced(client.get(DOCS))["total"] == 1
         assert traced(client.get(f"{DOCS}/{doc}"))["file_name"] == "cedar.txt"
@@ -286,7 +288,7 @@ def test_failed_startup_blocks_document_operations(settings, monkeypatch):
         settings,
         runtime_factory=lambda _: nullcontext(runtime.RAGRuntime(reason="initialization_failed")),
     )
-    with TestClient(app) as client:
+    with authorized_client(app) as client:
         path = DOCS + "/doc_" + "0" * 64
         for response in [client.get(DOCS), client.get(path), client.delete(path)]:
             assert response.status_code == 503
@@ -300,7 +302,9 @@ def test_swagger_documents_methods(client):
     item = paths[DOCS + "/{document_id}"]
     assert set(item) == {"get", "delete"}
     for action in item.values():
-        assert {"200", "404", "422", "500", "503"} == set(action["responses"])
+        assert set(action["responses"]) == {
+            "200", "400", "401", "404", "413", "422", "429", "500", "503"
+        }
 
 
 def test_swagger_distinguishes_repeat_uploads(client):
