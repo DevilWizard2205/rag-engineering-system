@@ -275,7 +275,11 @@ Rescore the [saved rankings](evaluation/day8/baseline.json) without downloading 
 python -m evaluation.day8 --baseline
 ```
 
-After a live run, use [the optional verifier replay](docs/orlo.md#replay-a-second-verifier) to check how many previously accepted answers a stricter review would withhold. The default replay command only validates local files.
+### Orlo v1 · when to abstain
+
+On the same 50 synthetic questions, a check using just the question and cited passages raised **answer-or-abstain agreement from 39/50 (78%) to 43/50 (86%)**. It prevented five missed abstentions and withheld one additional answer to an answerable question. A stricter verifier that also read the draft scored 23/50 (46%).
+
+These [paired comparisons](docs/orlo.md#answerability-replay) reused one saved run. They measure the decision to answer or abstain. Factual accuracy remains unmeasured. Both experiments run separately from the API.
 
 ### Run checks
 
