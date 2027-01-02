@@ -23,6 +23,7 @@ MODULES = (
     "holdout",
     "day8",
     "day8_replay",
+    "day8_probe",
     "citation_repair",
     "compare_repair",
     "repair_mapping",

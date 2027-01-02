@@ -109,3 +109,30 @@ Run one process at a time. Completed judgments are saved atomically in `evaluati
 The offline report compares decisions over the full original set and lists both prevented misses and new false abstentions by ID. Each gain or loss changes agreement by two percentage points on 50 questions. A decision gain can still remove useful answers, including a reply that correctly explains missing information. If the matching review exists, the report splits its grades between withheld and retained answers. Null grades stay ungraded. Timing percentiles cover the extra judge step on completed answers only.
 
 The same model provides the second opinion. Its verdicts may vary, and these cases informed the experiment. Compare reviewed failures removed against reviewed correct answers lost, then repeat on fresh data before considering a production change.
+
+### Diagnose a verifier that rejects nearly everything
+
+Use a small control experiment before paying for another replay. One invented passage explicitly confirms a concert venue. The other describes the same venue as a fallback if it rains. The question and proposed answer are identical. A useful judge should accept the confirmed case and reject the conditional case.
+
+Preview the four checks offline.
+
+```powershell
+python -m evaluation.day8.probe
+```
+
+For a live comparison, run the following command once. It makes four NVIDIA calls plus any SDK retries, using the model settings in the manifest. The probe never reads saved answers or grades. It prints the synthetic judgments to the console and writes no checkpoints. Repeating the command starts all four calls again.
+
+```powershell
+python -m evaluation.day8.probe --run
+```
+
+Within each pair, `original` uses the replay prompt. The `schema_only` variant replaces just the negative JSON example and its formatting instruction with a description of the field types. The same parser and local evidence checks run for both. The original prompt, application and replay fingerprints remain unchanged.
+
+| Field | Meaning |
+| --- | --- |
+| `raw` | Model response text before parsing and local checks |
+| `local_vetoes` | Checks that passed in the model response and failed after local validation |
+| `failed` | All failed checks after local validation |
+| `accepted` | Final decision, or null for a malformed judgment |
+
+If only the schema-only prompt separates the cases, the formatting example merits further investigation. If both variants reject the confirmed case, inspect the raw flags and local vetoes before changing thresholds. If both accept the conditional case, neither distinguished a fallback from an actual event. One pair per variant cannot establish a cause or measure benchmark improvement.
