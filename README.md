@@ -265,6 +265,16 @@ The [development set](evaluation/golden_questions.json) and [holdout v1](evaluat
 
 Agreement measures the decision to answer or abstain. Overall factual accuracy was not measured. The replay reused the saved drafts and passages, and these examples informed development. See the [evaluation protocol](evaluation/HOLDOUT.md) and [case-by-case review](evaluation/RESULTS.md).
 
+### Orlo v1 · retrieval on a new domain
+
+[Orlo v1](docs/orlo.md) adds 40 fictional island handbook passages and 50 questions. On the 30 answerable questions, reranked hybrid search found at least one reference in the top five for **30/30**, and every reference for **28/30**. Dense search also reached 28/30 complete results and had slightly higher mean recall. Only 8 of 10 multi-passage questions had complete evidence with either method. These are retrieval scores. Live generation and human grading are separate steps.
+
+Rescore the [saved rankings](evaluation/day8/baseline.json) without downloading models or calling NVIDIA.
+
+```powershell
+python -m evaluation.day8 --baseline
+```
+
 ### Run checks
 
 The offline suite covers the API, settings, citation checks, repair and evaluation. It requires no model downloads or API keys. Some older `test_*.py` files run live demos on import, so use the explicit test runner below.
@@ -273,7 +283,7 @@ The offline suite covers the API, settings, citation checks, repair and evaluati
 python -m scripts.run_offline_tests
 ```
 
-For a live benchmark, configure the NVIDIA key and index the seed corpus first. Both commands below can make API calls. Completed cases are checkpointed under `evaluation/results/` and can be resumed with the same command.
+For the original live holdout, configure the NVIDIA key and index the seed corpus first. Both commands below can make API calls. Completed cases are checkpointed under `evaluation/results/` and can be resumed with the same command.
 
 ```powershell
 python -m evaluation.holdout --run

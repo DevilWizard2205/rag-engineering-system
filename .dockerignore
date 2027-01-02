@@ -8,6 +8,8 @@
 !.env.example
 !tests/*.py
 !evaluation/__init__.py
+!evaluation/day8/*.py
+!evaluation/day8/*.json
 !evaluation/compare_repair.py
 !evaluation/holdout.py
 !evaluation/holdout_v1.json

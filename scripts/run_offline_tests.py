@@ -21,6 +21,7 @@ MODULES = (
     "attribution",
     "verification_guard",
     "holdout",
+    "day8",
     "citation_repair",
     "compare_repair",
     "repair_mapping",
