@@ -1,0 +1,982 @@
+{
+  "environment": {
+    "manifest": "aef09db7b30d333c1562f7ad323df8497f89280de7240a9c2cea7efe6b4ba3f0",
+    "pipeline": "0a6efe3d79d72271adcfa6960767604de70b67276d603eae8c78c86fcba1be1d",
+    "python": "3.12.16",
+    "system": "Linux",
+    "machine": "x86_64",
+    "packages": {
+      "rank-bm25": "0.2.2",
+      "chromadb": "1.5.9",
+      "torch": "2.14.1+cpu",
+      "transformers": "5.18.0",
+      "sentence-transformers": "6.1.0",
+      "huggingface-hub": "1.33.0",
+      "openai": "3.23.0"
+    },
+    "device": "cpu",
+    "threads": 2
+  },
+  "rows": [
+    {
+      "id": "o001",
+      "ms": 136.651,
+      "bm25": [
+        "crossings-4",
+        "crossings-1",
+        "routes-3",
+        "routes-4",
+        "festival-4"
+      ],
+      "dense": [
+        "crossings-1",
+        "freight-1",
+        "crossings-3",
+        "crossings-4",
+        "freight-5"
+      ],
+      "rrf": [
+        "crossings-1",
+        "crossings-4",
+        "freight-1",
+        "freight-5",
+        "festival-4"
+      ],
+      "reranked": [
+        "crossings-1",
+        "freight-5",
+        "crossings-4",
+        "freight-1",
+        "crossings-5"
+      ]
+    },
+    {
+      "id": "o002",
+      "ms": 101.044,
+      "bm25": [
+        "routes-3",
+        "crossings-4",
+        "crossings-3",
+        "festival-1",
+        "freight-1"
+      ],
+      "dense": [
+        "crossings-5",
+        "festival-1",
+        "crossings-4",
+        "freight-1",
+        "routes-2"
+      ],
+      "rrf": [
+        "crossings-4",
+        "festival-1",
+        "freight-1",
+        "routes-3",
+        "crossings-5"
+      ],
+      "reranked": [
+        "crossings-5",
+        "crossings-4",
+        "festival-1",
+        "freight-1",
+        "crossings-3"
+      ]
+    },
+    {
+      "id": "o003",
+      "ms": 107.596,
+      "bm25": [
+        "crossings-4",
+        "darkroom-5",
+        "archive-2",
+        "routes-2",
+        "crossings-3"
+      ],
+      "dense": [
+        "crossings-4",
+        "crossings-3",
+        "crossings-1",
+        "freight-1",
+        "routes-2"
+      ],
+      "rrf": [
+        "crossings-4",
+        "crossings-3",
+        "routes-2",
+        "freight-1",
+        "festival-2"
+      ],
+      "reranked": [
+        "crossings-4",
+        "crossings-3",
+        "routes-2",
+        "crossings-1",
+        "freight-1"
+      ]
+    },
+    {
+      "id": "o004",
+      "ms": 128.976,
+      "bm25": [
+        "freight-1",
+        "archive-5",
+        "routes-3",
+        "festival-5",
+        "observatory-3"
+      ],
+      "dense": [
+        "freight-1",
+        "freight-2",
+        "crossings-5",
+        "routes-5",
+        "hostel-4"
+      ],
+      "rrf": [
+        "freight-1",
+        "archive-5",
+        "festival-5",
+        "crossings-5",
+        "freight-2"
+      ],
+      "reranked": [
+        "freight-1",
+        "freight-2",
+        "festival-5",
+        "archive-2",
+        "hostel-4"
+      ]
+    },
+    {
+      "id": "o005",
+      "ms": 138.939,
+      "bm25": [
+        "freight-5",
+        "freight-2",
+        "darkroom-5",
+        "archive-5",
+        "darkroom-4"
+      ],
+      "dense": [
+        "freight-5",
+        "freight-1",
+        "freight-3",
+        "crossings-1",
+        "freight-2"
+      ],
+      "rrf": [
+        "freight-5",
+        "freight-2",
+        "freight-3",
+        "hostel-4",
+        "routes-5"
+      ],
+      "reranked": [
+        "freight-5",
+        "crossings-1",
+        "freight-1",
+        "freight-2",
+        "freight-3"
+      ]
+    },
+    {
+      "id": "o006",
+      "ms": 94.448,
+      "bm25": [
+        "routes-3",
+        "hostel-1",
+        "hostel-3",
+        "routes-2",
+        "freight-4"
+      ],
+      "dense": [
+        "routes-3",
+        "hostel-1",
+        "hostel-5",
+        "routes-1",
+        "observatory-2"
+      ],
+      "rrf": [
+        "routes-3",
+        "hostel-1",
+        "hostel-3",
+        "routes-2",
+        "hostel-5"
+      ],
+      "reranked": [
+        "routes-3",
+        "hostel-1",
+        "hostel-4",
+        "hostel-3",
+        "routes-2"
+      ]
+    },
+    {
+      "id": "o007",
+      "ms": 99.991,
+      "bm25": [
+        "archive-1",
+        "festival-2",
+        "observatory-2",
+        "archive-4",
+        "darkroom-3"
+      ],
+      "dense": [
+        "archive-1",
+        "archive-4",
+        "archive-5",
+        "archive-2",
+        "hostel-5"
+      ],
+      "rrf": [
+        "archive-1",
+        "archive-4",
+        "archive-5",
+        "darkroom-3",
+        "festival-2"
+      ],
+      "reranked": [
+        "archive-1",
+        "archive-4",
+        "darkroom-3",
+        "archive-2",
+        "archive-5"
+      ]
+    },
+    {
+      "id": "o008",
+      "ms": 100.981,
+      "bm25": [
+        "archive-5",
+        "observatory-5",
+        "routes-2",
+        "freight-4",
+        "festival-3"
+      ],
+      "dense": [
+        "archive-5",
+        "archive-1",
+        "archive-4",
+        "freight-4",
+        "darkroom-1"
+      ],
+      "rrf": [
+        "archive-5",
+        "freight-4",
+        "observatory-5",
+        "hostel-5",
+        "archive-1"
+      ],
+      "reranked": [
+        "archive-5",
+        "archive-4",
+        "freight-4",
+        "observatory-5",
+        "hostel-5"
+      ]
+    },
+    {
+      "id": "o009",
+      "ms": 152.655,
+      "bm25": [
+        "archive-4",
+        "archive-1",
+        "observatory-3",
+        "festival-3",
+        "observatory-5"
+      ],
+      "dense": [
+        "archive-4",
+        "archive-1",
+        "darkroom-2",
+        "archive-5",
+        "darkroom-3"
+      ],
+      "rrf": [
+        "archive-4",
+        "archive-1",
+        "darkroom-2",
+        "darkroom-3",
+        "observatory-5"
+      ],
+      "reranked": [
+        "archive-4",
+        "archive-1",
+        "archive-5",
+        "darkroom-2",
+        "darkroom-3"
+      ]
+    },
+    {
+      "id": "o010",
+      "ms": 108.154,
+      "bm25": [
+        "observatory-1",
+        "darkroom-5",
+        "routes-4",
+        "crossings-1",
+        "crossings-5"
+      ],
+      "dense": [
+        "observatory-1",
+        "archive-3",
+        "observatory-3",
+        "observatory-5",
+        "crossings-5"
+      ],
+      "rrf": [
+        "observatory-1",
+        "observatory-3",
+        "crossings-5",
+        "darkroom-5",
+        "archive-3"
+      ],
+      "reranked": [
+        "observatory-1",
+        "observatory-3",
+        "archive-3",
+        "crossings-1",
+        "observatory-5"
+      ]
+    },
+    {
+      "id": "o011",
+      "ms": 133.321,
+      "bm25": [
+        "observatory-3",
+        "crossings-3",
+        "routes-3",
+        "observatory-5",
+        "routes-5"
+      ],
+      "dense": [
+        "observatory-3",
+        "observatory-2",
+        "hostel-1",
+        "freight-4",
+        "observatory-5"
+      ],
+      "rrf": [
+        "observatory-3",
+        "observatory-5",
+        "hostel-1",
+        "hostel-4",
+        "crossings-3"
+      ],
+      "reranked": [
+        "observatory-3",
+        "observatory-5",
+        "crossings-3",
+        "hostel-1",
+        "crossings-5"
+      ]
+    },
+    {
+      "id": "o012",
+      "ms": 98.734,
+      "bm25": [
+        "darkroom-5",
+        "routes-5",
+        "routes-1",
+        "routes-3",
+        "freight-1"
+      ],
+      "dense": [
+        "darkroom-2",
+        "darkroom-4",
+        "darkroom-1",
+        "archive-3",
+        "darkroom-3"
+      ],
+      "rrf": [
+        "darkroom-5",
+        "darkroom-4",
+        "darkroom-1",
+        "observatory-5",
+        "darkroom-2"
+      ],
+      "reranked": [
+        "darkroom-2",
+        "darkroom-4",
+        "darkroom-5",
+        "darkroom-1",
+        "observatory-5"
+      ]
+    },
+    {
+      "id": "o013",
+      "ms": 109.165,
+      "bm25": [
+        "hostel-3",
+        "hostel-1",
+        "routes-3",
+        "hostel-4",
+        "darkroom-5"
+      ],
+      "dense": [
+        "hostel-3",
+        "hostel-1",
+        "hostel-4",
+        "routes-3",
+        "crossings-5"
+      ],
+      "rrf": [
+        "hostel-3",
+        "hostel-1",
+        "routes-3",
+        "hostel-4",
+        "crossings-5"
+      ],
+      "reranked": [
+        "hostel-3",
+        "hostel-1",
+        "hostel-4",
+        "routes-3",
+        "crossings-5"
+      ]
+    },
+    {
+      "id": "o014",
+      "ms": 98.543,
+      "bm25": [
+        "hostel-5",
+        "archive-5",
+        "festival-2",
+        "hostel-2",
+        "observatory-5"
+      ],
+      "dense": [
+        "hostel-5",
+        "hostel-1",
+        "crossings-5",
+        "routes-3",
+        "crossings-3"
+      ],
+      "rrf": [
+        "hostel-5",
+        "routes-3",
+        "archive-5",
+        "hostel-1",
+        "festival-2"
+      ],
+      "reranked": [
+        "hostel-5",
+        "hostel-2",
+        "freight-3",
+        "observatory-5",
+        "crossings-3"
+      ]
+    },
+    {
+      "id": "o015",
+      "ms": 93.325,
+      "bm25": [
+        "festival-1",
+        "festival-5",
+        "festival-2",
+        "freight-4",
+        "hostel-1"
+      ],
+      "dense": [
+        "festival-1",
+        "festival-2",
+        "observatory-1",
+        "festival-5",
+        "crossings-5"
+      ],
+      "rrf": [
+        "festival-1",
+        "festival-2",
+        "festival-5",
+        "freight-4",
+        "observatory-1"
+      ],
+      "reranked": [
+        "festival-1",
+        "festival-5",
+        "festival-2",
+        "hostel-1",
+        "freight-3"
+      ]
+    },
+    {
+      "id": "o016",
+      "ms": 149.118,
+      "bm25": [
+        "crossings-3",
+        "routes-1",
+        "routes-3",
+        "crossings-1",
+        "crossings-4"
+      ],
+      "dense": [
+        "crossings-3",
+        "routes-1",
+        "routes-2",
+        "routes-3",
+        "darkroom-1"
+      ],
+      "rrf": [
+        "crossings-3",
+        "routes-1",
+        "routes-3",
+        "crossings-1",
+        "routes-2"
+      ],
+      "reranked": [
+        "crossings-3",
+        "routes-2",
+        "routes-1",
+        "routes-3",
+        "crossings-1"
+      ]
+    },
+    {
+      "id": "o017",
+      "ms": 168.406,
+      "bm25": [
+        "freight-3",
+        "observatory-2",
+        "freight-1",
+        "routes-1",
+        "crossings-5"
+      ],
+      "dense": [
+        "freight-3",
+        "observatory-5",
+        "freight-5",
+        "freight-2",
+        "darkroom-2"
+      ],
+      "rrf": [
+        "freight-3",
+        "freight-1",
+        "observatory-5",
+        "hostel-1",
+        "archive-4"
+      ],
+      "reranked": [
+        "freight-3",
+        "freight-1",
+        "freight-5",
+        "freight-2",
+        "hostel-1"
+      ]
+    },
+    {
+      "id": "o018",
+      "ms": 129.31,
+      "bm25": [
+        "archive-1",
+        "archive-2",
+        "routes-5",
+        "freight-1",
+        "crossings-2"
+      ],
+      "dense": [
+        "archive-1",
+        "archive-2",
+        "darkroom-5",
+        "archive-4",
+        "archive-5"
+      ],
+      "rrf": [
+        "archive-1",
+        "archive-2",
+        "darkroom-5",
+        "freight-4",
+        "routes-5"
+      ],
+      "reranked": [
+        "archive-1",
+        "archive-2",
+        "darkroom-5",
+        "freight-4",
+        "archive-4"
+      ]
+    },
+    {
+      "id": "o019",
+      "ms": 183.339,
+      "bm25": [
+        "routes-4",
+        "routes-5",
+        "routes-1",
+        "observatory-3",
+        "routes-3"
+      ],
+      "dense": [
+        "routes-5",
+        "routes-4",
+        "crossings-4",
+        "crossings-2",
+        "observatory-1"
+      ],
+      "rrf": [
+        "routes-4",
+        "routes-5",
+        "observatory-5",
+        "routes-1",
+        "crossings-4"
+      ],
+      "reranked": [
+        "routes-4",
+        "routes-5",
+        "observatory-3",
+        "observatory-5",
+        "routes-1"
+      ]
+    },
+    {
+      "id": "o020",
+      "ms": 186.267,
+      "bm25": [
+        "observatory-1",
+        "crossings-1",
+        "archive-5",
+        "observatory-2",
+        "freight-3"
+      ],
+      "dense": [
+        "observatory-1",
+        "observatory-2",
+        "festival-2",
+        "festival-1",
+        "observatory-4"
+      ],
+      "rrf": [
+        "observatory-1",
+        "observatory-2",
+        "crossings-1",
+        "archive-5",
+        "festival-2"
+      ],
+      "reranked": [
+        "observatory-1",
+        "observatory-2",
+        "festival-2",
+        "festival-1",
+        "observatory-4"
+      ]
+    },
+    {
+      "id": "o021",
+      "ms": 184.47,
+      "bm25": [
+        "observatory-5",
+        "observatory-2",
+        "freight-1",
+        "archive-5",
+        "darkroom-1"
+      ],
+      "dense": [
+        "observatory-5",
+        "darkroom-1",
+        "freight-3",
+        "freight-4",
+        "observatory-2"
+      ],
+      "rrf": [
+        "observatory-5",
+        "observatory-2",
+        "darkroom-1",
+        "hostel-1",
+        "freight-1"
+      ],
+      "reranked": [
+        "observatory-5",
+        "darkroom-1",
+        "observatory-3",
+        "freight-3",
+        "freight-1"
+      ]
+    },
+    {
+      "id": "o022",
+      "ms": 177.811,
+      "bm25": [
+        "festival-3",
+        "festival-4",
+        "darkroom-4",
+        "hostel-4",
+        "darkroom-5"
+      ],
+      "dense": [
+        "festival-3",
+        "festival-4",
+        "crossings-5",
+        "archive-2",
+        "observatory-4"
+      ],
+      "rrf": [
+        "festival-3",
+        "festival-4",
+        "darkroom-5",
+        "festival-2",
+        "archive-4"
+      ],
+      "reranked": [
+        "festival-3",
+        "festival-4",
+        "darkroom-5",
+        "hostel-4",
+        "crossings-5"
+      ]
+    },
+    {
+      "id": "o023",
+      "ms": 169.991,
+      "bm25": [
+        "hostel-1",
+        "routes-3",
+        "hostel-3",
+        "observatory-2",
+        "hostel-4"
+      ],
+      "dense": [
+        "hostel-1",
+        "hostel-2",
+        "hostel-3",
+        "routes-3",
+        "hostel-4"
+      ],
+      "rrf": [
+        "hostel-1",
+        "routes-3",
+        "hostel-3",
+        "observatory-2",
+        "hostel-4"
+      ],
+      "reranked": [
+        "hostel-1",
+        "hostel-3",
+        "hostel-4",
+        "routes-3",
+        "darkroom-1"
+      ]
+    },
+    {
+      "id": "o024",
+      "ms": 200.391,
+      "bm25": [
+        "darkroom-3",
+        "observatory-2",
+        "darkroom-2",
+        "observatory-5",
+        "darkroom-1"
+      ],
+      "dense": [
+        "darkroom-3",
+        "darkroom-2",
+        "freight-4",
+        "observatory-5",
+        "darkroom-1"
+      ],
+      "rrf": [
+        "darkroom-3",
+        "darkroom-2",
+        "observatory-5",
+        "darkroom-1",
+        "observatory-2"
+      ],
+      "reranked": [
+        "darkroom-1",
+        "observatory-5",
+        "darkroom-2",
+        "darkroom-3",
+        "archive-2"
+      ]
+    },
+    {
+      "id": "o025",
+      "ms": 198.252,
+      "bm25": [
+        "routes-3",
+        "festival-2",
+        "routes-1",
+        "observatory-2",
+        "hostel-2"
+      ],
+      "dense": [
+        "festival-2",
+        "routes-3",
+        "crossings-5",
+        "routes-1",
+        "festival-4"
+      ],
+      "rrf": [
+        "routes-3",
+        "festival-2",
+        "routes-1",
+        "observatory-2",
+        "hostel-5"
+      ],
+      "reranked": [
+        "festival-2",
+        "routes-3",
+        "festival-1",
+        "observatory-2",
+        "routes-1"
+      ]
+    },
+    {
+      "id": "o026",
+      "ms": 182.12,
+      "bm25": [
+        "freight-2",
+        "freight-1",
+        "archive-5",
+        "hostel-5",
+        "routes-2"
+      ],
+      "dense": [
+        "freight-2",
+        "crossings-2",
+        "festival-4",
+        "observatory-2",
+        "freight-1"
+      ],
+      "rrf": [
+        "freight-2",
+        "freight-1",
+        "routes-2",
+        "observatory-2",
+        "darkroom-5"
+      ],
+      "reranked": [
+        "freight-2",
+        "freight-1",
+        "archive-5",
+        "crossings-2",
+        "darkroom-5"
+      ]
+    },
+    {
+      "id": "o027",
+      "ms": 144.879,
+      "bm25": [
+        "crossings-2",
+        "freight-3",
+        "observatory-5",
+        "crossings-5",
+        "festival-3"
+      ],
+      "dense": [
+        "crossings-2",
+        "freight-5",
+        "freight-1",
+        "festival-4",
+        "hostel-4"
+      ],
+      "rrf": [
+        "crossings-2",
+        "freight-3",
+        "festival-4",
+        "freight-5",
+        "observatory-5"
+      ],
+      "reranked": [
+        "crossings-2",
+        "festival-4",
+        "crossings-5",
+        "freight-5",
+        "freight-3"
+      ]
+    },
+    {
+      "id": "o028",
+      "ms": 97.955,
+      "bm25": [
+        "observatory-4",
+        "hostel-4",
+        "observatory-1",
+        "festival-3",
+        "hostel-1"
+      ],
+      "dense": [
+        "observatory-4",
+        "crossings-5",
+        "observatory-1",
+        "festival-2",
+        "hostel-5"
+      ],
+      "rrf": [
+        "observatory-4",
+        "observatory-1",
+        "hostel-1",
+        "observatory-3",
+        "hostel-4"
+      ],
+      "reranked": [
+        "observatory-4",
+        "observatory-3",
+        "observatory-1",
+        "hostel-5",
+        "festival-3"
+      ]
+    },
+    {
+      "id": "o029",
+      "ms": 116.046,
+      "bm25": [
+        "darkroom-4",
+        "routes-1",
+        "observatory-3",
+        "freight-5",
+        "hostel-5"
+      ],
+      "dense": [
+        "darkroom-4",
+        "archive-3",
+        "darkroom-2",
+        "crossings-5",
+        "darkroom-1"
+      ],
+      "rrf": [
+        "darkroom-4",
+        "freight-5",
+        "routes-1",
+        "hostel-4",
+        "archive-3"
+      ],
+      "reranked": [
+        "darkroom-4",
+        "darkroom-2",
+        "routes-1",
+        "freight-5",
+        "hostel-4"
+      ]
+    },
+    {
+      "id": "o030",
+      "ms": 126.304,
+      "bm25": [
+        "festival-5",
+        "darkroom-5",
+        "freight-4",
+        "darkroom-4",
+        "observatory-3"
+      ],
+      "dense": [
+        "festival-5",
+        "freight-4",
+        "festival-4",
+        "darkroom-2",
+        "darkroom-3"
+      ],
+      "rrf": [
+        "festival-5",
+        "freight-4",
+        "darkroom-2",
+        "hostel-4",
+        "darkroom-5"
+      ],
+      "reranked": [
+        "festival-5",
+        "freight-4",
+        "hostel-4",
+        "darkroom-2",
+        "darkroom-3"
+      ]
+    }
+  ]
+}

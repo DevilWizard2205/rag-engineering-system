@@ -1,0 +1,162 @@
+[
+  {
+    "id": "crossings-1",
+    "text": "The public launch from Saltwick to Orlo leaves from Jetty C at 08:20 on weekdays. On Saturdays the same boat leaves at 09:45. There is no public crossing on Sundays."
+  },
+  {
+    "id": "crossings-2",
+    "text": "A passenger taking a bicycle to Orlo must collect a blue wheel tag from the ferry kiosk before boarding. A folding bicycle inside a closed bag counts as hand luggage and needs no tag."
+  },
+  {
+    "id": "crossings-3",
+    "text": "On a red fog signal, the launch crew leave passengers at Sedge Pier instead of the regular Orlo landing. Tickets already issued remain valid for the diverted sailing."
+  },
+  {
+    "id": "crossings-4",
+    "text": "A passenger who misses the last return launch can ask the island steward for a standby slip. The slip covers the first return sailing the next morning and guarantees no seat."
+  },
+  {
+    "id": "crossings-5",
+    "text": "Bookings for a party of eight or more on the passenger launch go through the groups desk. A group reservation closes at noon two working days before travel. Individual tickets are sold at the kiosk."
+  },
+  {
+    "id": "freight-1",
+    "text": "Freight boat Marlin takes sealed parcels to Orlo on Tuesday and Friday. A crate must be on the weighbridge by 07:10 on the day it travels. The freight crew cannot carry passengers."
+  },
+  {
+    "id": "freight-2",
+    "text": "Crates above 18 kg require a yellow lifting strap. An empty crate weighs 3 kg. The weighbridge reading already includes the container."
+  },
+  {
+    "id": "freight-3",
+    "text": "On arrival, ordinary cargo is held in Bay Four. The crew sends boxes marked GLASS directly to the Lantern Store instead, even when packed inside a wooden crate."
+  },
+  {
+    "id": "freight-4",
+    "text": "To release any consignment held at the Lantern Store, show the original dispatch stub and a photo ID. The clerk logs the collection against the stub number."
+  },
+  {
+    "id": "freight-5",
+    "text": "Saltwick accepts empty freight crates at the east gate until 15:40. The ticket kiosk cannot take freight returns. Crates brought back after closing are scanned the following working day."
+  },
+  {
+    "id": "routes-1",
+    "text": "The Copper shuttle is the only bus from Sedge Pier to the town square. It departs the pier at ten minutes past each hour and runs directly to the square."
+  },
+  {
+    "id": "routes-2",
+    "text": "The last Copper shuttle from the pier leaves at 18:10. Riders carrying a diverted launch ticket travel free on Copper if they hand the ticket to the driver."
+  },
+  {
+    "id": "routes-3",
+    "text": "The Juniper minibus runs from the town square to the Ridge House hostel. Before the evening run the driver calls the desk for a list of guests. Show a hostel booking code to board."
+  },
+  {
+    "id": "routes-4",
+    "text": "A washed-out plank has closed the North Dune path. Walkers approaching the observatory from town must follow the Reed Loop until the plank is replaced."
+  },
+  {
+    "id": "routes-5",
+    "text": "The Reed Loop crosses a nesting reserve. Walkers must stay on the raised boards and leave dogs at the reserve gate. The loop adds 25 minutes to the usual walk from town."
+  },
+  {
+    "id": "archive-1",
+    "text": "Orlo's sound archive assigns a violet card to anyone who wants to hear an original wax cylinder. For a digitised interview the reading room accepts a standard library card."
+  },
+  {
+    "id": "archive-2",
+    "text": "Violet card applicants must attend the handling workshop and bring a signed introduction from a curator. Applications are processed on the first Monday of each month."
+  },
+  {
+    "id": "archive-3",
+    "text": "The reading room opens at 10:00 on Thursdays. Requests for original items close at 14:15, although visitors may keep using the listening booths until 16:30."
+  },
+  {
+    "id": "archive-4",
+    "text": "The archive lends portable recorders for six nights. Count the night of collection as the first night. Each kit comes with a foam windscreen and two blank memory cards."
+  },
+  {
+    "id": "archive-5",
+    "text": "Enter the prefix ORA followed by four digits when searching the catalogue for a field recording. A reel box number is a shelf mark and cannot be used in that search."
+  },
+  {
+    "id": "observatory-1",
+    "text": "When cloud hides the sky, the public stargazing session moves indoors to the Chart Hall. Tickets cover the indoor talk. The duty astronomer decides on the move at 17:30."
+  },
+  {
+    "id": "observatory-2",
+    "text": "Visitors enter the Chart Hall through the courtyard door. Guests who need step-free access should use the garden lift and ring the silver bell beside it."
+  },
+  {
+    "id": "observatory-3",
+    "text": "The observatory lends red torches from the dome desk. Leave a brass token for each torch. The desk returns the token when the torch comes back."
+  },
+  {
+    "id": "observatory-4",
+    "text": "The dome admits at most twelve visitors per tour. School groups of more than twelve must split into smaller tours. Each tour needs its own adult escort."
+  },
+  {
+    "id": "observatory-5",
+    "text": "The observatory sends its photographic plates for processing in the Harbour darkroom. The courier puts each exposed plate in a lightproof envelope marked with the dome log number."
+  },
+  {
+    "id": "darkroom-1",
+    "text": "The Harbour darkroom accepts exposed plates at window B from 08:00 to 11:30. Submit one intake sheet per envelope. The technician stamps a duplicate for collection."
+  },
+  {
+    "id": "darkroom-2",
+    "text": "Finished prints remain in the darkroom pickup rack for fourteen calendar days. After that period staff transfer them to the archive for storage."
+  },
+  {
+    "id": "darkroom-3",
+    "text": "To reclaim transferred prints, take the stamped duplicate intake sheet to the archive service counter. Staff retrieve the folder on the next working day."
+  },
+  {
+    "id": "darkroom-4",
+    "text": "Darkroom members book an enlarger in 45-minute blocks. A member can reserve two consecutive blocks. The clock starts at the scheduled time even if the member arrives late."
+  },
+  {
+    "id": "darkroom-5",
+    "text": "The contact printer needs a green equipment badge. A darkroom membership card alone does not permit use of that machine. An attendant checks the badge at the start of the session."
+  },
+  {
+    "id": "hostel-1",
+    "text": "Guests arriving at Ridge House after 21:00 should collect their room key from the night safe. The desk sends each guest a one-use code by text on the day of arrival."
+  },
+  {
+    "id": "hostel-2",
+    "text": "The night safe is in the covered porch by the west entrance. If the keypad fails, use the wall phone in the porch to call the resident warden."
+  },
+  {
+    "id": "hostel-3",
+    "text": "Breakfast at Ridge House runs from 07:00 to 08:30. Guests leaving earlier may order a packed breakfast by signing the kitchen list before 19:00 the previous evening."
+  },
+  {
+    "id": "hostel-4",
+    "text": "Departing guests at Ridge House can leave luggage in a locker until 17:00 on checkout day. Lockers take a refundable two-crown deposit, payable in coins."
+  },
+  {
+    "id": "hostel-5",
+    "text": "Guests in the hostel's east wing use the Rowan assembly point during a scheduled drill. The west wing and the annex use Birch. Staff record attendance by room number."
+  },
+  {
+    "id": "festival-1",
+    "text": "The island lantern parade starts at the net loft at dusk. Performers meet there 35 minutes before the start. Spectators should wait along the sea wall."
+  },
+  {
+    "id": "festival-2",
+    "text": "The festival's indoor alternative to the lantern parade is a shadow play in the Chart Hall. The organisers switch venues if the harbour master closes the sea wall."
+  },
+  {
+    "id": "festival-3",
+    "text": "A volunteer with a green festival badge may collect two meal vouchers from the festival office. A purple badge entitles its holder to one voucher. Neither badge covers drinks."
+  },
+  {
+    "id": "festival-4",
+    "text": "Festival meal vouchers are accepted at the Pier Canteen until 20:15. The kiosk at the passenger jetty accepts cash only. Unused vouchers expire at the end of the festival."
+  },
+  {
+    "id": "festival-5",
+    "text": "Costume loans must be returned to the net loft by noon on the day after the parade. Return the numbered hanger with the costume. The deposit is released only when both are checked in."
+  }
+]
