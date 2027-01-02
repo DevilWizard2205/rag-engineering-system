@@ -62,7 +62,7 @@ For K of 1, 3 and 5, Hit counts questions with at least one reference in the fir
 
 ### Optional live generation and review
 
-**No live generation score is included here.** Only `--run` sends data to NVIDIA. It uses the existing local `NVIDIA_API_KEY` and sends synthetic questions, retrieved passages and generated drafts for verification. No FastAPI service key is needed. The baseline enables evidence verification and disables citation repair. A complete pass can make 50 generation calls and up to 50 verification calls, before provider retries or interrupted attempts.
+Only `--run` sends data to NVIDIA. It uses the existing local `NVIDIA_API_KEY` and sends synthetic questions, retrieved passages and generated drafts for verification. No FastAPI service key is needed. The baseline enables evidence verification and disables citation repair. A complete pass can make 50 generation calls and up to 50 verification calls, before provider retries or interrupted attempts.
 
 ```powershell
 python -m evaluation.day8 --run
@@ -80,3 +80,105 @@ After completion, edit only the three `grades` fields for each returned answer i
 | `citations_supported` | Do the attached markers support each claim at its point of use, with no unsupported or misplaced citations? |
 
 The report counts passes and graded answers separately for each dimension. Unreviewed answers stay ungraded. Decision agreement covers all 50 answer-or-abstain choices. False abstentions use the 30 answerable cases and missed abstentions use the 20 expected abstentions. Live latency covers the full pipeline call, including verification when used, with the same percentile convention. Automated verification alone cannot establish answer correctness.
+
+## Replay a second verifier
+
+This experiment asks a narrow question. Given exactly the same released answers and source markers, which responses would an additional verifier withhold? The serving pipeline and the original benchmark stay unchanged. Previously withheld drafts are absent from the checkpoint, so this experiment cannot recover a false abstention.
+
+Start with a completed local `evaluation/results/orlo_v1/run.json`. This command validates the original run, checks for saved progress and lists the number of pending judgments. It makes no model calls, loads no weights and writes nothing.
+
+```powershell
+python -m evaluation.day8.replay
+```
+
+The offline diagnostics highlight two different situations. An answer with a missing reference needs checking for invented details. An abstention with all expected passages present warrants a look at generation and verification. Passage IDs alone cannot establish either failure.
+
+### Optional NVIDIA replay
+
+Only the first command below contacts NVIDIA. It uses the original generation settings and sends the question, saved answer and cited passages with their original marker numbers. References, expected decisions, uncited text, IDs and review grades stay local. Budget one additional judge call per pending answer plus any retries. It skips retrieval, drafting and the original abstentions.
+
+```powershell
+python -m evaluation.day8.replay --run
+python -m evaluation.day8.replay --report
+```
+
+The [second verifier](../evaluation/day8/second_pass.py) requires enough evidence to determine the requested facts, a complete response, internal consistency, factual support and correctly attributed citations. It treats a conditional rule differently from evidence that a specific event occurred. The existing local checks verify the returned quotations. Any failed check withholds that response for this comparison only.
+
+Run one process at a time. Completed judgments are saved atomically in `evaluation/results/orlo_verifier_v1/replay.json`. It contains checks, timings and experiment metadata. The original checkpoint and review remain read-only. A provider failure or malformed verdict leaves the item pending. Repeat `--run` to continue. A changed run, judge implementation or model configuration invalidates saved progress. Archive the old replay directory before starting a different experiment.
+
+The offline report compares decisions over the full original set and lists both prevented misses and new false abstentions by ID. Each gain or loss changes agreement by two percentage points on 50 questions. A decision gain can still remove useful answers, including a reply that correctly explains missing information. If the matching review exists, the report splits its grades between withheld and retained answers. Null grades stay ungraded. Timing percentiles cover the extra judge step on completed answers only.
+
+The same model provides the second opinion. Its verdicts may vary, and these cases informed the experiment. Compare reviewed failures removed against reviewed correct answers lost, then repeat on fresh data before considering a production change.
+
+### Diagnose a verifier that rejects nearly everything
+
+Use a small control experiment before paying for another replay. One invented passage explicitly confirms a concert venue. The other describes the same venue as a fallback if it rains. The question and proposed answer are identical. A useful judge should accept the confirmed case and reject the conditional case.
+
+Preview the four checks offline.
+
+```powershell
+python -m evaluation.day8.probe
+```
+
+For a live comparison, run the following command once. It makes four NVIDIA calls plus any SDK retries, using the model settings in the manifest. The probe never reads saved answers or grades. It prints the synthetic judgments to the console and writes no checkpoints. Repeating the command starts all four calls again.
+
+```powershell
+python -m evaluation.day8.probe --run
+```
+
+Within each pair, `original` uses the replay prompt. The `schema_only` variant replaces just the negative JSON example and its formatting instruction with a description of the field types. The same parser and local evidence checks run for both. The original prompt, application and replay fingerprints remain unchanged.
+
+| Field | Meaning |
+| --- | --- |
+| `raw` | Model response text before parsing and local checks |
+| `local_vetoes` | Checks that passed in the model response and failed after local validation |
+| `failed` | All failed checks after local validation |
+| `accepted` | Final decision, or null for a malformed judgment |
+
+If only the schema-only prompt separates the cases, the formatting example merits further investigation. If both variants reject the confirmed case, inspect the raw flags and local vetoes before changing thresholds. If both accept the conditional case, neither distinguished a fallback from an actual event. One pair per variant cannot establish a cause or measure benchmark improvement.
+
+## Answerability replay
+
+Can the cited passages settle the question on their own? This [experiment](../evaluation/day8/answerability.py) asks the same generation model to return one word. `ENOUGH` preserves the existing answer and `UNKNOWN` withholds it. A malformed reply leaves the case pending. The judge sees only the question and cited passage text, joined with a blank line in citation number order. The draft, passage IDs, other retrieved text, references, decision labels and review grades stay local.
+
+### Paired results on 50 questions
+
+Both experiments started separately from the same 33 released answers and 17 abstentions. Neither could recover a previously withheld answer. The baseline used evidence verification with citation repair disabled. Each replay added 33 judgments across the run, excluding diagnostic calls and any retries.
+
+| Decision metric | Original | Five-check verifier | Answerability check |
+| --- | ---: | ---: | ---: |
+| Agreement with the expected decision | 39/50 (78%) | 23/50 (46%) | 43/50 (86%) |
+| Answers released | 33 | 3 | 27 |
+| Correct abstentions | 13/20 | 20/20 | 18/20 |
+| Missed abstentions | 7/20 | 0/20 | 2/20 |
+| False abstentions | 4/30 | 27/30 | 5/30 |
+
+The [five-check verifier](#replay-a-second-verifier) withheld 30 answers. That prevented all seven misses but introduced 23 false abstentions. The answerability check withheld six answers. Five changes matched the expected decision and one went against it, for a net gain of four decisions or eight percentage points.
+
+The pilot paired four answerable questions with four underspecified questions that cited the same respective passages. Agreement rose from 4/8 to 6/8. We kept the prompt fixed for the remaining 25 judgments, where agreement rose from 22/25 to 24/25. The 17 original abstentions contribute to the full benchmark only. The pilot and remaining cases belong to the same development exercise.
+
+**Interpretation.** Agreement scores the explicit decision flag. A useful explanation of uncertainty can still count as a missed abstention. A wrong answer can still earn decision credit on an answerable question. This experiment does not establish factual accuracy or citation quality. Only six decisions changed, and the cases helped shape the experiment. Keep both filters out of the serving pipeline pending evaluation on fresh, independently labeled questions and review of the answers that would be withheld.
+
+### Run the comparison
+
+Start from a complete local `evaluation/results/orlo_v1/run.json`. The default command validates the inputs and prints the number of pending judgments offline.
+
+```powershell
+python -m evaluation.day8.answerability
+```
+
+To read a completed comparison without network calls or writes, use the report command.
+
+```powershell
+python -m evaluation.day8.answerability --report
+```
+
+To collect outstanding judgments, configure `NVIDIA_API_KEY` and run the following command. Each pending answer costs one model call before any retries.
+
+```powershell
+python -m evaluation.day8.answerability --run
+```
+
+Run one process at a time. The runner checkpoints each completed judgment in `evaluation/results/orlo_answerability_v1/judgments.json`. Repeat the command to resume. It validates the saved run, prompts, model settings and verdicts before sending any pending cases. It leaves the original run, grades and five-check checkpoint unchanged.
+
+New runs judge every released answer with the [manifest settings](../evaluation/day8/manifest.json). A compatible v1 checkpoint may contain an earlier single-passage pilot. Its decisions count once, appear separately in the report and have no recorded timings. Latency percentiles cover only timed judge calls. The published table summarizes one run. Live outputs can vary.
