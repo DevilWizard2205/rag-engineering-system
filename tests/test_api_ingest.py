@@ -7,9 +7,9 @@ from uuid import UUID
 from unittest.mock import Mock
 
 import pytest
-from fastapi.testclient import TestClient
 
 from app.api.main import create_app
+from tests.api_client import TEST_KEY, authorized_client
 from app.core.config import Settings
 from app.generation import nemotron_llm
 from app.ingestion.document import Document
@@ -23,7 +23,7 @@ def settings(tmp_path, monkeypatch):
         if name.upper().startswith("RAG_") or name.upper() == "NVIDIA_API_KEY":
             monkeypatch.delenv(name)
     return Settings(
-        _env_file=None, chroma_dir=tmp_path / "api", nvidia_api_key="test-only",
+        _env_file=None, api_key=TEST_KEY, chroma_dir=tmp_path / "api", nvidia_api_key="test-only",
         max_upload_bytes=1024,
     )
 
@@ -50,7 +50,7 @@ def upload(client, name="hours.txt", content=b"Cedar library opens at noon."):
 
 def test_first_upload_immediately_supports_queries_and_persists(settings, models):
     app = create_app(settings)
-    with TestClient(app) as client:
+    with authorized_client(app) as client:
         assert client.get("/ready").json()["reason"] == "empty_index"
         response = upload(client)
         assert response.status_code == 201, response.text
@@ -73,7 +73,7 @@ def test_first_upload_immediately_supports_queries_and_persists(settings, models
 
     models.llm.return_value.close.assert_called_once()
     assert app.state.runtime.reason == "not_started"
-    with TestClient(app) as client:
+    with authorized_client(app) as client:
         assert client.get("/ready").status_code == 200
         repeated = upload(client, "renamed.TXT")
         assert repeated.status_code == 200 and repeated.json()["status"] == "duplicate"
@@ -83,7 +83,7 @@ def test_first_upload_immediately_supports_queries_and_persists(settings, models
 
 
 def test_new_content_updates_both_indexes_without_reloading_models(settings, models):
-    with TestClient(create_app(settings)) as client:
+    with authorized_client(create_app(settings)) as client:
         one = upload(client).json()
         two = upload(client, content=b"Maple museum closes at six.").json()
         assert one["document_id"] != two["document_id"]
@@ -101,7 +101,7 @@ def test_new_content_updates_both_indexes_without_reloading_models(settings, mod
 
 
 def test_concurrent_duplicates_write_once(settings, models):
-    with TestClient(create_app(settings)) as client:
+    with authorized_client(create_app(settings)) as client:
         with ThreadPoolExecutor(max_workers=2) as workers:
             results = list(workers.map(lambda _: upload(client), range(2)))
         assert sorted(r.status_code for r in results) == [200, 201]
@@ -112,13 +112,13 @@ def test_concurrent_duplicates_write_once(settings, models):
 
 def test_local_indexing_without_key_can_be_opened_later(settings, models):
     no_key = settings.model_copy(update={"nvidia_api_key": None})
-    with TestClient(create_app(no_key)) as client:
+    with authorized_client(create_app(no_key)) as client:
         first = upload(client, "test.md", b"# Local document")
         assert first.status_code == 201 and not first.json()["ready"]
         assert client.get("/ready").json()["reason"] == "missing_api_key"
         models.reranker.assert_not_called()
         models.llm.assert_not_called()
-    with TestClient(create_app(settings)) as client:
+    with authorized_client(create_app(settings)) as client:
         assert client.get("/ready").status_code == 200
         assert len(client.app.state.runtime.pipeline.retriever.chunks) == 1
 
@@ -126,7 +126,7 @@ def test_local_indexing_without_key_can_be_opened_later(settings, models):
 def test_failed_first_write_can_retry_and_failed_append_does_not_change_bm25(
     settings, models, caplog
 ):
-    with TestClient(create_app(settings)) as client:
+    with authorized_client(create_app(settings)) as client:
         embed = models.embedding.return_value.embed_documents
         embed.side_effect = RuntimeError("private-data")
         failed = upload(client)
@@ -149,7 +149,7 @@ def test_failed_first_write_can_retry_and_failed_append_does_not_change_bm25(
 def empty_client(settings, monkeypatch):
     writer = Mock(side_effect=AssertionError("Unexpected index write"))
     monkeypatch.setattr("app.api.routes.ingest.index_document", writer)
-    with TestClient(create_app(
+    with authorized_client(create_app(
         settings, runtime_factory=lambda _: nullcontext(runtime.RAGRuntime(reason="empty_index"))
     )) as client:
         yield client
@@ -177,7 +177,7 @@ def test_rejects_bad_files_before_embedding(empty_client, name, content, status,
 
 
 def test_accepts_file_at_limit_and_splits_long_words(settings, models):
-    with TestClient(create_app(settings)) as client:
+    with authorized_client(create_app(settings)) as client:
         result = upload(client, content=b"a" * 1024)
         assert result.status_code == 201
         assert result.json()["chunk_count"] == 3
@@ -223,4 +223,6 @@ def test_swagger_documents_upload(empty_client):
     spec = empty_client.get("/openapi.json").json()
     op = spec["paths"]["/v1/ingest"]["post"]
     assert "multipart/form-data" in op["requestBody"]["content"]
-    assert set(op["responses"]) == {"200", "201", "413", "415", "422", "500", "503"}
+    assert set(op["responses"]) == {
+        "200", "201", "400", "401", "413", "415", "422", "429", "500", "503"
+    }

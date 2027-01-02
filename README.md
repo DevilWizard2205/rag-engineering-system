@@ -2,7 +2,7 @@
 
 A Python pipeline that searches documents, answers questions with numbered citations, and can withhold an answer when the evidence is insufficient. It combines local hybrid search with NVIDIA Nemotron and includes tools to inspect where retrieval, citation selection, or verification failed.
 
-[Quick start](#quick-start) · [Docker](docs/docker.md) · [How it works](#how-it-works) · [Evaluation](#evaluation) · [Detailed results](evaluation/RESULTS.md)
+[Quick start](#quick-start) · [Docker](docs/docker.md) · [API security](docs/security.md) · [How it works](#how-it-works) · [Evaluation](#evaluation) · [Detailed results](evaluation/RESULTS.md)
 
 ## Example
 
@@ -93,24 +93,40 @@ print(result["verification_checks"], result["abstention_reason"])
 
 For a containerized setup, follow the [Docker guide](docs/docker.md). It covers a CPU-only build, isolated persistence checks, local startup and optional image publishing. The container has its own empty index on first use.
 
-Start a single local worker from the repository root.
+### Configure API access
+
+The API requires its own `RAG_API_KEY` for queries, document operations and metrics. `NVIDIA_API_KEY` is a separate provider credential. The CLI and offline tests need no service key.
+
+For an existing checkout, update dependencies once with `python -m pip install -r requirements.txt`. Generate a private key in a local terminal. Skip generation if you already configured one.
 
 ```powershell
-python -m uvicorn app.api.main:app --reload
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+code .env
 ```
 
-Open [Swagger UI](http://127.0.0.1:8000/docs) or run these checks in a second terminal with the virtual environment active.
+Set `RAG_API_KEY` in the ignored `.env` to the generated value. Keep existing settings. Never paste the key into chat, version control or a provider prompt. Start one local worker.
 
 ```powershell
+python -m uvicorn app.api.main:app --no-access-log --reload
+```
+
+Open [Swagger UI](http://127.0.0.1:8000/docs), select **Authorize** and enter only the service key. For the PowerShell examples below, run this once in a second terminal at the repository root with the virtual environment active. The key stays in memory.
+
+```powershell
+$key = python -c "from app.core.config import Settings; k=Settings().api_key; print(k.get_secret_value() if k else '')"
+if (-not $key) { throw "Set RAG_API_KEY in .env first" }
+$headers = @{ "X-API-Key" = $key }
 curl.exe -i http://127.0.0.1:8000/health
 curl.exe -i http://127.0.0.1:8000/ready
-python -m pytest -q tests/test_api_health.py tests/test_settings.py tests/test_api_runtime.py tests/test_api_ask.py tests/test_api_ingest.py tests/test_api_documents.py
+Invoke-RestMethod http://127.0.0.1:8000/v1/documents -Headers $headers
 ```
 
 | Route | Result | Meaning |
 | --- | --- | --- |
 | `GET /health` | 200 | FastAPI can respond. |
 | `GET /ready` | 200 | The local query pipeline initialized. |
+| `GET /ready` | 503, `api_key_not_configured` | Set `RAG_API_KEY` locally and restart the API. |
 | `GET /ready` | 503, `missing_api_key` | Set `NVIDIA_API_KEY` in the environment or the root `.env`. |
 | `GET /ready` | 503, `empty_index` | The API collection has no chunks. This is expected on a fresh installation with a key. |
 | `GET /ready` | 503, `initialization_failed` | Check the startup log for the error type. Verify storage permissions and local model availability. |
@@ -126,7 +142,7 @@ The API uses `data/api_chroma/` and collection `rag_api_chunks` by default. It r
 Use **POST /v1/ingest** in [Swagger UI](http://127.0.0.1:8000/docs). Select **Try it out**, choose a file and click **Execute**. For the hybrid retrieval example below, upload the retrieval guide from the sample corpus. The following PowerShell commands do the same thing.
 
 ```powershell
-curl.exe -i -F "file=@data/raw/seed/retrieval.md" http://127.0.0.1:8000/v1/ingest
+"X-API-Key: $key" | curl.exe -i -H "@-" -F "file=@data/raw/seed/retrieval.md" http://127.0.0.1:8000/v1/ingest
 curl.exe -i http://127.0.0.1:8000/ready
 ```
 
@@ -138,9 +154,9 @@ curl.exe -i http://127.0.0.1:8000/ready
 | 415 / 422 | Unsupported extension, invalid upload or no searchable text. |
 | 500 / 503 | Indexing failed or the runtime is unavailable. Check the local server log and readiness response. |
 
-Send one multipart field named `file`. Use UTF-8 text, Markdown, HTML or a PDF with extractable text (extensions `.txt`, `.md`, `.html`, `.pdf`). The API persists chunk text, filename, metadata and embeddings locally. It discards the temporary file after extraction. Indexing makes no NVIDIA generation calls. A configured key enables queries immediately after indexing. Without a key, indexing still works and readiness reports `missing_api_key` until you set the key and restart.
+Send one multipart field named `file`. Use UTF-8 text, Markdown, HTML or a PDF with extractable text (extensions `.txt`, `.md`, `.html`, `.pdf`). The API persists chunk text, filename, metadata and embeddings locally. It discards the temporary file after extraction. Indexing makes no NVIDIA generation calls. The NVIDIA key enables queries after indexing. With only the service key, indexing works and readiness reports `missing_api_key` until you set the key and restart.
 
-Use one local worker and trusted documents. The write lock and BM25 refresh are process-local. File checks run after multipart parsing. This unauthenticated development API has no network-level upload limit or sandbox for untrusted files.
+Use one local worker and trusted documents. The write lock and BM25 refresh are process-local. A body limit applies before multipart parsing. Separate file and text limits apply after parsing. File parsers run inside the service process.
 
 ### Manage indexed documents
 
@@ -154,7 +170,7 @@ Use a `document_id` from ingestion or the document list. Two versions with the s
 
 ```powershell
 $api = "http://127.0.0.1:8000/v1"
-$page = Invoke-RestMethod "$api/documents"
+$page = Invoke-RestMethod "$api/documents" -Headers $headers
 $page.documents | Format-Table document_id, file_name, file_type, chunk_count
 ```
 
@@ -162,12 +178,12 @@ $page.documents | Format-Table document_id, file_name, file_type, chunk_count
 
 ```powershell
 $env:RAG_CHROMA_DIR = Join-Path $env:TEMP ("rag-docs-" + [guid]::NewGuid())
-python -m uvicorn app.api.main:app --port 8001
+python -m uvicorn app.api.main:app --no-access-log --port 8001
 ```
 
-In [the isolated Swagger UI](http://127.0.0.1:8001/docs), upload a disposable file, list documents, inspect its ID, and delete just that ID. Expect 200 on deletion and 404 on a repeat lookup or delete. Invalid IDs or pagination return 422. With a key configured, deleting the last file puts `/ready` and `/v1/ask` into `503 empty_index`. Uploading again restores local readiness. Without a key, readiness keeps reporting `missing_api_key`.
+In [the isolated Swagger UI](http://127.0.0.1:8001/docs), upload a disposable file, list documents, inspect its ID, and delete just that ID. Expect 200 on deletion and 404 on a repeat lookup or delete. Invalid IDs or pagination return 422. With an NVIDIA key configured, deleting the last file puts `/ready` and `/v1/ask` into `503 empty_index`. Uploading again restores local readiness. Without an NVIDIA key, readiness keeps reporting `missing_api_key`.
 
-The API serializes uploads and deletions in one process. It prepares BM25 for the remaining chunks before deleting the selected Chroma IDs. A query that already retrieved evidence can finish using it. If a live deletion cannot be confirmed, queries stop until restart. Inspect the local index after restarting. Listing scans chunk metadata before paging, which suits a small local collection. Keep the unauthenticated API on loopback.
+The API serializes uploads and deletions in one process. It prepares BM25 for the remaining chunks before deleting the selected Chroma IDs. A query that already retrieved evidence can finish using it. If a live deletion cannot be confirmed, queries stop until restart. Inspect the local index after restarting. Listing scans chunk metadata before paging, which suits a small local collection. Keep the service on loopback.
 
 ### Ask a question
 
@@ -177,10 +193,11 @@ Open `POST /v1/ask` in [Swagger UI](http://127.0.0.1:8000/docs) and choose **Try
 {"query": "What is hybrid retrieval?"}
 ```
 
-For a PowerShell test that also displays error responses, start Uvicorn in one terminal and run the following in another.
+Use the same PowerShell session where you set `$headers`.
 
 ```powershell
-'{"query":"What is hybrid retrieval?"}' | curl.exe -i -H "Content-Type: application/json" --data-binary "@-" http://127.0.0.1:8000/v1/ask
+$body = @{ query = "What is hybrid retrieval?" } | ConvertTo-Json
+Invoke-RestMethod http://127.0.0.1:8000/v1/ask -Method Post -Headers $headers -ContentType "application/json" -Body $body
 ```
 
 | HTTP status | Meaning |
@@ -190,11 +207,17 @@ For a PowerShell test that also displays error responses, start Uvicorn in one t
 | 503 | Check `/ready`. With the key configured and an empty API index, expect `{"detail":"empty_index"}`. |
 | 500 / 502 / 504 | Internal failure, generation or verification failure, or timeout. Treat these as technical errors. |
 
-An empty API index is expected before ingestion. A whitespace-only query still returns 422. Neither case calls NVIDIA. This local development server has no authentication. Keep it bound to loopback.
+An empty API index is expected before ingestion. A whitespace-only query still returns 422. Neither case calls NVIDIA. Keep the service bound to loopback.
 
 For an answer, each entry in `citations` maps the original marker number to its chunk ID and reranker score. For example, `[S3]` keeps number 3 even if it is the only citation. An abstention has a reason, an empty citation list, and null values for `answer` and `confidence`. Retrieval confidence remains available. The response omits raw drafts, the prompt, the context and chunk metadata. The scores are heuristics.
 
 The server issues an `X-Trace-ID` response header. A 200 body includes the same `trace_id`, pipeline time in `latency_ms`, and the verification outcome. The [offline tests](tests/test_api_ask.py) exercise both decisions without external calls.
+
+### Monitor the service
+
+Use `Invoke-RestMethod http://127.0.0.1:8000/metrics -Headers $headers` to see Prometheus counters and duration histograms. A 401 means the service key was missing or invalid. A 413 indicates a size limit. A 429 includes a `Retry-After` header in seconds.
+
+See [API security and observability](docs/security.md) for request budgets, trace IDs, logging and operational limits.
 
 ## How it works
 
@@ -259,4 +282,4 @@ python -m evaluation.compare_repair --run
 
 ## Roadmap
 
-Planned work includes API authentication and request limits, a browser interface for inspecting sources, and evaluation on independently labeled documents.
+Planned work includes evaluation on independently labeled documents and a browser interface for inspecting sources.

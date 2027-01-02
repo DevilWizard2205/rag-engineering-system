@@ -133,7 +133,9 @@ def ask(
 
     duration_ms = round((perf_counter() - start) * 1000, 2)
     try:
-        return public_result(result, trace_id, duration_ms)
+        output = public_result(result, trace_id, duration_ms)
+        request.state.decision = "abstained" if output.abstained else "answered"
+        return output
     except (KeyError, IndexError, TypeError, ValueError, AttributeError):
         logger.error("Invalid query result trace_id=%s", trace_id)
         raise HTTPException(500, detail="invalid_pipeline_result") from None

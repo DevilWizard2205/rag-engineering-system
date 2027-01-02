@@ -14,7 +14,7 @@ from app.ingestion.chunking.chunk import Chunk
 
 logger = logging.getLogger(__name__)
 UnavailableReason = Literal[
-    "not_started", "missing_api_key", "empty_index", "initialization_failed"
+    "not_started", "api_key_not_configured", "missing_api_key", "empty_index", "initialization_failed"
 ]
 
 

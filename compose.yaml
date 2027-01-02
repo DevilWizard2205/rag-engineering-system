@@ -13,6 +13,9 @@ services:
     environment:
       TOKENIZERS_PARALLELISM: "false"
       NVIDIA_API_KEY: "${NVIDIA_API_KEY:-}"
+      RAG_API_KEY: "${RAG_API_KEY:-}"
+      RAG_RATE_LIMIT_PER_MINUTE: "${RAG_RATE_LIMIT_PER_MINUTE:-60}"
+      RAG_MAX_REQUEST_BYTES: "${RAG_MAX_REQUEST_BYTES:-32768}"
       RAG_SERVICE_NAME: "${RAG_SERVICE_NAME:-rag-engineering-system}"
       RAG_CHROMA_DIR: /var/lib/rag/chroma
       RAG_CHROMA_COLLECTION: "${RAG_CHROMA_COLLECTION:-rag_api_chunks}"

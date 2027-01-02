@@ -7,10 +7,10 @@ from unittest.mock import Mock
 from uuid import UUID
 
 import pytest
-from fastapi.testclient import TestClient
 from openai import APIError, APITimeoutError
 
 from app.api.main import create_app
+from tests.api_client import TEST_KEY, authorized_client
 from app.api.schemas.ask import AskRequest, AskResponse
 from app.core.config import Settings
 from app.generation.evidence_verifier import Verification
@@ -24,7 +24,7 @@ ANSWER = "The library opens at noon. [S2] A literal [7] stays text. [S2]"
 
 def api(runtime):
     return create_app(
-        settings=Settings(_env_file=None),
+        settings=Settings(_env_file=None, api_key=TEST_KEY),
         runtime_factory=lambda _: nullcontext(runtime),
     )
 
@@ -44,7 +44,7 @@ def pipeline():
 
 @pytest.fixture
 def client(pipeline):
-    with TestClient(api(RAGRuntime(pipeline=pipeline))) as client:
+    with authorized_client(api(RAGRuntime(pipeline=pipeline))) as client:
         yield client
 
 
@@ -105,7 +105,7 @@ def test_invalid_json_is_not_echoed(client):
 
 @pytest.mark.parametrize("reason", ["empty_index", "missing_api_key", "initialization_failed"])
 def test_validation_precedes_readiness(reason):
-    with TestClient(api(RAGRuntime(reason=reason))) as client:
+    with authorized_client(api(RAGRuntime(reason=reason))) as client:
         assert client.post("/v1/ask", json={"query": ""}).status_code == 422
         response = client.post("/v1/ask", json=QUERY)
         assert response.status_code == 503
@@ -196,7 +196,9 @@ def test_inconsistent_pipeline_results_fail_closed(client, pipeline, change):
 def test_swagger_example_is_a_valid_response(client):
     spec = client.get("/openapi.json").json()
     route = spec["paths"]["/v1/ask"]["post"]
-    assert set(route["responses"]) == {"200", "422", "500", "502", "503", "504"}
+    assert set(route["responses"]) == {
+        "200", "400", "401", "413", "422", "429", "500", "502", "503", "504"
+    }
     for response in route["responses"].values():
         assert "X-Trace-ID" in response["headers"]
     failure = route["responses"]["503"]["content"]["application/json"]["example"]
@@ -206,3 +208,13 @@ def test_swagger_example_is_a_valid_response(client):
     query = spec["components"]["schemas"]["AskRequest"]["properties"]["query"]
     assert AskRequest(query=query["examples"][0]).query
     assert client.get("/v1/ask").status_code == 405
+
+
+def test_metrics_count_answers_and_abstentions_without_answer_text(client, pipeline):
+    assert client.post("/v1/ask", json=QUERY).json()["abstained"] is False
+    pipeline.llm.generate.return_value = "Unsupported draft"
+    assert client.post("/v1/ask", json=QUERY).json()["abstained"] is True
+    metrics = client.get("/metrics").text
+    assert 'rag_query_decisions_total{decision="answered"} 1.0' in metrics
+    assert 'rag_query_decisions_total{decision="abstained"} 1.0' in metrics
+    assert ANSWER not in metrics and QUERY["query"] not in metrics
