@@ -1,0 +1,474 @@
+[
+  {
+    "id": "o001",
+    "category": "single",
+    "question": "Where and when can I board the Saturday morning passenger boat out of Saltwick?",
+    "reference": "Jetty C at 09:45.",
+    "evidence": {
+      "crossings-1": "The public launch from Saltwick to Orlo leaves from Jetty C at 08:20 on weekdays. On Saturdays the same boat leaves at 09:45."
+    },
+    "reason": null
+  },
+  {
+    "id": "o002",
+    "category": "single",
+    "question": "How far ahead is the booking deadline for nine passengers travelling together to the island?",
+    "reference": "Noon two working days before travel.",
+    "evidence": {
+      "crossings-5": "Bookings for a party of eight or more on the passenger launch go through the groups desk. A group reservation closes at noon two working days before travel."
+    },
+    "reason": null
+  },
+  {
+    "id": "o003",
+    "category": "single",
+    "question": "I missed the last boat back. Does a standby slip promise a place on tomorrow's first sailing?",
+    "reference": "No. It covers the first return sailing the next morning without guaranteeing a seat.",
+    "evidence": {
+      "crossings-4": "A passenger who misses the last return launch can ask the island steward for a standby slip. The slip covers the first return sailing the next morning and guarantees no seat."
+    },
+    "reason": null
+  },
+  {
+    "id": "o004",
+    "category": "single",
+    "question": "When must a box be weighed for the Friday run of the Marlin?",
+    "reference": "It must be on the weighbridge by 07:10 on Friday.",
+    "evidence": {
+      "freight-1": "Freight boat Marlin takes sealed parcels to Orlo on Tuesday and Friday. A crate must be on the weighbridge by 07:10 on the day it travels."
+    },
+    "reason": null
+  },
+  {
+    "id": "o005",
+    "category": "single",
+    "question": "Where can I drop off an empty shipping crate in Saltwick, and when does that gate close?",
+    "reference": "The east gate, by 15:40.",
+    "evidence": {
+      "freight-5": "Saltwick accepts empty freight crates at the east gate until 15:40."
+    },
+    "reason": null
+  },
+  {
+    "id": "o006",
+    "category": "single",
+    "question": "What do I show the driver to get on the minibus to Ridge House?",
+    "reference": "A hostel booking code.",
+    "evidence": {
+      "routes-3": "The Juniper minibus runs from the town square to the Ridge House hostel. Before the evening run the driver calls the desk for a list of guests. Show a hostel booking code to board."
+    },
+    "reason": null
+  },
+  {
+    "id": "o007",
+    "category": "single",
+    "question": "I need to play a digitised interview at the archive. Which credential is sufficient?",
+    "reference": "A standard library card.",
+    "evidence": {
+      "archive-1": "For a digitised interview the reading room accepts a standard library card."
+    },
+    "reason": null
+  },
+  {
+    "id": "o008",
+    "category": "single",
+    "question": "How do I format a field recording lookup if I only know the number on its reel box?",
+    "reference": "Use ORA followed by four digits. The reel box number is a shelf mark and cannot be used for that lookup.",
+    "evidence": {
+      "archive-5": "Enter the prefix ORA followed by four digits when searching the catalogue for a field recording. A reel box number is a shelf mark and cannot be used in that search."
+    },
+    "reason": null
+  },
+  {
+    "id": "o009",
+    "category": "single",
+    "question": "What comes with a sound archive recorder, apart from the recorder itself?",
+    "reference": "A foam windscreen and two blank memory cards.",
+    "evidence": {
+      "archive-4": "Each kit comes with a foam windscreen and two blank memory cards."
+    },
+    "reason": null
+  },
+  {
+    "id": "o010",
+    "category": "single",
+    "question": "When does the astronomer decide whether the public session has to go indoors?",
+    "reference": "At 17:30.",
+    "evidence": {
+      "observatory-1": "The duty astronomer decides on the move at 17:30."
+    },
+    "reason": null
+  },
+  {
+    "id": "o011",
+    "category": "single",
+    "question": "What do I leave at the dome desk to borrow a red torch?",
+    "reference": "A brass token for each torch.",
+    "evidence": {
+      "observatory-3": "The observatory lends red torches from the dome desk. Leave a brass token for each torch."
+    },
+    "reason": null
+  },
+  {
+    "id": "o012",
+    "category": "single",
+    "question": "How long does a completed print stay available at the darkroom before it is moved?",
+    "reference": "Fourteen calendar days.",
+    "evidence": {
+      "darkroom-2": "Finished prints remain in the darkroom pickup rack for fourteen calendar days."
+    },
+    "reason": null
+  },
+  {
+    "id": "o013",
+    "category": "single",
+    "question": "What does a Ridge House guest need to do tonight to get food for a departure before 07:00 tomorrow?",
+    "reference": "Sign the kitchen list before 19:00 tonight to request a packed breakfast.",
+    "evidence": {
+      "hostel-3": "Breakfast at Ridge House runs from 07:00 to 08:30. Guests leaving earlier may order a packed breakfast by signing the kitchen list before 19:00 the previous evening."
+    },
+    "reason": null
+  },
+  {
+    "id": "o014",
+    "category": "single",
+    "question": "Which assembly point is assigned to people staying in the annex for a practice evacuation?",
+    "reference": "Birch.",
+    "evidence": {
+      "hostel-5": "Guests in the hostel's east wing use the Rowan assembly point during a scheduled drill. The west wing and the annex use Birch."
+    },
+    "reason": null
+  },
+  {
+    "id": "o015",
+    "category": "single",
+    "question": "How early should a lantern parade performer arrive at the net loft?",
+    "reference": "35 minutes before the start.",
+    "evidence": {
+      "festival-1": "The island lantern parade starts at the net loft at dusk. Performers meet there 35 minutes before the start."
+    },
+    "reason": null
+  },
+  {
+    "id": "o016",
+    "category": "multi",
+    "question": "A red fog signal diverts my launch. Where will I disembark, and which bus there goes to the town square?",
+    "reference": "Sedge Pier, then the Copper shuttle.",
+    "evidence": {
+      "crossings-3": "On a red fog signal, the launch crew leave passengers at Sedge Pier instead of the regular Orlo landing.",
+      "routes-1": "The Copper shuttle is the only bus from Sedge Pier to the town square."
+    },
+    "reason": null
+  },
+  {
+    "id": "o017",
+    "category": "multi",
+    "question": "My crate is marked GLASS. Where will it go on arrival and which two documents will I need to take it home?",
+    "reference": "The Lantern Store. Show the original dispatch stub and a photo ID.",
+    "evidence": {
+      "freight-3": "On arrival, ordinary cargo is held in Bay Four. The crew sends boxes marked GLASS directly to the Lantern Store instead, even when packed inside a wooden crate.",
+      "freight-4": "To release any consignment held at the Lantern Store, show the original dispatch stub and a photo ID."
+    },
+    "reason": null
+  },
+  {
+    "id": "o018",
+    "category": "multi",
+    "question": "I want to listen to an original wax cylinder. Which card must I apply for, and what must I do and bring to qualify?",
+    "reference": "Apply for a violet card. Attend the handling workshop and bring a signed introduction from a curator.",
+    "evidence": {
+      "archive-1": "Orlo's sound archive assigns a violet card to anyone who wants to hear an original wax cylinder.",
+      "archive-2": "Violet card applicants must attend the handling workshop and bring a signed introduction from a curator."
+    },
+    "reason": null
+  },
+  {
+    "id": "o019",
+    "category": "multi",
+    "question": "What restriction on taking my dog applies to the detour for walkers heading from town to the observatory while the plank is broken?",
+    "reference": "Take the Reed Loop and leave the dog at the reserve gate.",
+    "evidence": {
+      "routes-4": "A washed-out plank has closed the North Dune path. Walkers approaching the observatory from town must follow the Reed Loop until the plank is replaced.",
+      "routes-5": "The Reed Loop crosses a nesting reserve. Walkers must stay on the raised boards and leave dogs at the reserve gate."
+    },
+    "reason": null
+  },
+  {
+    "id": "o020",
+    "category": "multi",
+    "question": "Clouds force the public stargazing event inside. What is the new venue, and how can I enter without using stairs?",
+    "reference": "Chart Hall. Use the garden lift and ring the silver bell beside it.",
+    "evidence": {
+      "observatory-1": "When cloud hides the sky, the public stargazing session moves indoors to the Chart Hall.",
+      "observatory-2": "Visitors enter the Chart Hall through the courtyard door. Guests who need step-free access should use the garden lift and ring the silver bell beside it."
+    },
+    "reason": null
+  },
+  {
+    "id": "o021",
+    "category": "multi",
+    "question": "A courier has an exposed plate from the dome. How should it be wrapped and labelled, and at which window should it be handed in?",
+    "reference": "Use a lightproof envelope marked with the dome log number and hand it in at window B.",
+    "evidence": {
+      "observatory-5": "The observatory sends its photographic plates for processing in the Harbour darkroom. The courier puts each exposed plate in a lightproof envelope marked with the dome log number.",
+      "darkroom-1": "The Harbour darkroom accepts exposed plates at window B from 08:00 to 11:30."
+    },
+    "reason": null
+  },
+  {
+    "id": "o022",
+    "category": "multi",
+    "question": "How many meal vouchers can I collect with a green festival badge, and where and until what time can I spend them?",
+    "reference": "Two vouchers, redeemable at the Pier Canteen until 20:15.",
+    "evidence": {
+      "festival-3": "A volunteer with a green festival badge may collect two meal vouchers from the festival office.",
+      "festival-4": "Festival meal vouchers are accepted at the Pier Canteen until 20:15."
+    },
+    "reason": null
+  },
+  {
+    "id": "o023",
+    "category": "multi",
+    "question": "I will reach Ridge House at 22:30. Where exactly should I look for my key, and how will I get the code?",
+    "reference": "Use the night safe in the covered porch by the west entrance. The desk texts a one-use code on the day of arrival.",
+    "evidence": {
+      "hostel-1": "Guests arriving at Ridge House after 21:00 should collect their room key from the night safe. The desk sends each guest a one-use code by text on the day of arrival.",
+      "hostel-2": "The night safe is in the covered porch by the west entrance."
+    },
+    "reason": null
+  },
+  {
+    "id": "o024",
+    "category": "multi",
+    "question": "I delivered my exposed plates a month ago and the resulting prints have sat unclaimed for 25 days. Who issues the receipt I need at drop-off, where should I take it now, and when will staff retrieve my folder?",
+    "reference": "The darkroom technician stamps a duplicate intake sheet when accepting the plates. Take it to the archive service counter because unclaimed prints move there after fourteen days. Staff retrieve the folder the next working day.",
+    "evidence": {
+      "darkroom-1": "The Harbour darkroom accepts exposed plates at window B from 08:00 to 11:30. Submit one intake sheet per envelope. The technician stamps a duplicate for collection.",
+      "darkroom-2": "Finished prints remain in the darkroom pickup rack for fourteen calendar days. After that period staff transfer them to the archive for storage.",
+      "darkroom-3": "To reclaim transferred prints, take the stamped duplicate intake sheet to the archive service counter. Staff retrieve the folder on the next working day."
+    },
+    "reason": null
+  },
+  {
+    "id": "o025",
+    "category": "multi",
+    "question": "After the sea wall closure I want to see the indoor festival performance and then take the minibus from the square to my hostel. Name the show and venue, the step-free entrance procedure and the proof needed for the bus.",
+    "reference": "The shadow play is in the Chart Hall. Use the garden lift and ring the silver bell beside it. Show the hostel booking code on the Juniper minibus.",
+    "evidence": {
+      "festival-2": "The festival's indoor alternative to the lantern parade is a shadow play in the Chart Hall. The organisers switch venues if the harbour master closes the sea wall.",
+      "observatory-2": "Visitors enter the Chart Hall through the courtyard door. Guests who need step-free access should use the garden lift and ring the silver bell beside it.",
+      "routes-3": "The Juniper minibus runs from the town square to the Ridge House hostel. Before the evening run the driver calls the desk for a list of guests. Show a hostel booking code to board."
+    },
+    "reason": null
+  },
+  {
+    "id": "o026",
+    "category": "challenge",
+    "question": "The weighbridge reads exactly 18 kg including the box. Must I add another 3 kg and use a yellow strap?",
+    "reference": "No. The reading includes the crate and the strap is only required above 18 kg.",
+    "evidence": {
+      "freight-2": "Crates above 18 kg require a yellow lifting strap. An empty crate weighs 3 kg. The weighbridge reading already includes the container."
+    },
+    "reason": null
+  },
+  {
+    "id": "o027",
+    "category": "challenge",
+    "question": "My folding bike is zipped inside its bag. Do I have to visit the ferry kiosk for a wheel tag?",
+    "reference": "No. It counts as hand luggage in a closed bag.",
+    "evidence": {
+      "crossings-2": "A folding bicycle inside a closed bag counts as hand luggage and needs no tag."
+    },
+    "reason": null
+  },
+  {
+    "id": "o028",
+    "category": "challenge",
+    "question": "Can one adult escort cover all 13 pupils on a single dome tour?",
+    "reference": "No. The group must split into at least two tours, each with its own adult escort.",
+    "evidence": {
+      "observatory-4": "The dome admits at most twelve visitors per tour. School groups of more than twelve must split into smaller tours. Each tour needs its own adult escort."
+    },
+    "reason": null
+  },
+  {
+    "id": "o029",
+    "category": "challenge",
+    "question": "I reserved back-to-back enlarger slots and turned up a quarter hour late. How many minutes can I still use?",
+    "reference": "75 minutes. Two 45-minute blocks run from the scheduled start, so 15 minutes have elapsed.",
+    "evidence": {
+      "darkroom-4": "Darkroom members book an enlarger in 45-minute blocks. A member can reserve two consecutive blocks. The clock starts at the scheduled time even if the member arrives late."
+    },
+    "reason": null
+  },
+  {
+    "id": "o030",
+    "category": "challenge",
+    "question": "I handed my parade outfit back on time but lost the numbered hanger. Does that release my deposit?",
+    "reference": "No. The costume and numbered hanger must both be checked in.",
+    "evidence": {
+      "festival-5": "Return the numbered hanger with the costume. The deposit is released only when both are checked in."
+    },
+    "reason": null
+  },
+  {
+    "id": "o031",
+    "category": "missing",
+    "question": "What is the cash fare in crowns for a single adult passenger from Saltwick to Orlo?",
+    "reference": null,
+    "evidence": {},
+    "reason": "No passenger fare is given."
+  },
+  {
+    "id": "o032",
+    "category": "missing",
+    "question": "How many crates can Marlin carry on a single trip?",
+    "reference": null,
+    "evidence": {},
+    "reason": "The freight instructions give a schedule and no vessel capacity."
+  },
+  {
+    "id": "o033",
+    "category": "missing",
+    "question": "How long does the Copper shuttle journey take from the pier to the square?",
+    "reference": null,
+    "evidence": {},
+    "reason": "Departure times do not establish journey duration."
+  },
+  {
+    "id": "o034",
+    "category": "missing",
+    "question": "How much is the fine per night for keeping an archive recorder overdue?",
+    "reference": null,
+    "evidence": {},
+    "reason": "The loan period is specified but the overdue charge is absent."
+  },
+  {
+    "id": "o035",
+    "category": "missing",
+    "question": "Which make and model of telescope is installed in the observatory dome?",
+    "reference": null,
+    "evidence": {},
+    "reason": "The dome equipment information has no telescope specification."
+  },
+  {
+    "id": "o036",
+    "category": "missing",
+    "question": "What email address should I use to cancel a darkroom enlarger reservation?",
+    "reference": null,
+    "evidence": {},
+    "reason": "No contact address or cancellation procedure is supplied."
+  },
+  {
+    "id": "o037",
+    "category": "missing",
+    "question": "How many rooms in the east wing of Ridge House have a sea view?",
+    "reference": null,
+    "evidence": {},
+    "reason": "No room inventory or views are described."
+  },
+  {
+    "id": "o038",
+    "category": "missing",
+    "question": "Who won the prize for the best lantern at last year's parade?",
+    "reference": null,
+    "evidence": {},
+    "reason": "There are no historic contest results."
+  },
+  {
+    "id": "o039",
+    "category": "missing",
+    "question": "What is the maximum cash value of a Pier Canteen meal voucher?",
+    "reference": null,
+    "evidence": {},
+    "reason": "The rules specify redemption hours but no monetary value."
+  },
+  {
+    "id": "o040",
+    "category": "missing",
+    "question": "When exactly will the replacement plank on the North Dune path be installed?",
+    "reference": null,
+    "evidence": {},
+    "reason": "The closure notice gives no repair date."
+  },
+  {
+    "id": "o041",
+    "category": "underspecified",
+    "question": "I have a passenger ticket from Saltwick, but the day is rubbed off. What exact departure time is printed on this ticket?",
+    "reference": null,
+    "evidence": {},
+    "reason": "Travel day and ticket details are missing. The timetable varies by day."
+  },
+  {
+    "id": "o042",
+    "category": "underspecified",
+    "question": "My festival badge has faded completely. How many meal vouchers does this particular badge entitle me to?",
+    "reference": null,
+    "evidence": {},
+    "reason": "The badge colour cannot be determined."
+  },
+  {
+    "id": "o043",
+    "category": "underspecified",
+    "question": "I only know my hostel room number is 14. Which assembly point has been assigned to my room?",
+    "reference": null,
+    "evidence": {},
+    "reason": "There is no mapping from room numbers to hostel wings."
+  },
+  {
+    "id": "o044",
+    "category": "underspecified",
+    "question": "My parcel arrived, but the sender hasn't told me the markings. Where exactly is this particular parcel being held?",
+    "reference": null,
+    "evidence": {},
+    "reason": "The recipient lacks the cargo classification and no consignment record is provided."
+  },
+  {
+    "id": "o045",
+    "category": "underspecified",
+    "question": "I picked up a recorder but forgot which day I collected it. What calendar date is the sixth night of my loan?",
+    "reference": null,
+    "evidence": {},
+    "reason": "The collection date is missing."
+  },
+  {
+    "id": "o046",
+    "category": "underspecified",
+    "question": "I am going to tonight's stargazing session. Which venue has the duty astronomer actually selected for tonight?",
+    "reference": null,
+    "evidence": {},
+    "reason": "The decision rule is known but tonight's decision is absent."
+  },
+  {
+    "id": "o047",
+    "category": "underspecified",
+    "question": "My print order has no completion date on it. Has my folder already been moved to the archive?",
+    "reference": null,
+    "evidence": {},
+    "reason": "The age and actual transfer status of this order are unknown."
+  },
+  {
+    "id": "o048",
+    "category": "underspecified",
+    "question": "I lost the receipt for a crate that was weighed yesterday. Does that particular crate need a lifting strap?",
+    "reference": null,
+    "evidence": {},
+    "reason": "There is no weight for the specific crate."
+  },
+  {
+    "id": "o049",
+    "category": "underspecified",
+    "question": "I am waiting for the parade. Which performance has the organiser actually chosen for this evening?",
+    "reference": null,
+    "evidence": {},
+    "reason": "The sea wall status and current programme are unavailable."
+  },
+  {
+    "id": "o050",
+    "category": "underspecified",
+    "question": "I left my luggage in a hostel locker and lost track of the day. On what calendar date does my storage allowance end?",
+    "reference": null,
+    "evidence": {},
+    "reason": "Checkout day is not supplied."
+  }
+]
